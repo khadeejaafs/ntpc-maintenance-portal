@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, severity_badge %}
+{% block title %}Fault Reports{% endblock %}
+{% block page_title %}Fault Reports{% endblock %}
+{% block page_subtitle %}Faults are generated automatically from abnormal inspections{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  {% for key, label, icon, color, st in [('total','Total Faults','bi-collection','blue',''),('open','Open','bi-exclamation-octagon-fill','red','Open'),('in_progress','In Progress','bi-hourglass-split','orange','In Progress'),('closed','Closed','bi-check2-circle','green','Closed')] %}
+  <div class="col-xl-3 col-sm-6">
+    <a class="stat-card" href="{{ url_for('fault_reports', status=st) if st else url_for('fault_reports') }}">
+      <div class="icon bg-g-{{ color }}"><i class="bi {{ icon }}"></i></div>
+      <div><h3>{{ cards[key] }}</h3><span>{{ label }}</span></div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card-ntpc">
+  <div class="card-header flex-wrap">
+    <form class="d-flex gap-2 flex-wrap" method="get">
+      <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="">All statuses</option>
+        {% for s in ['Open','In Progress','Closed'] %}<option {{ 'selected' if status == s }}>{{ s }}</option>{% endfor %}
+      </select>
+      <select name="severity" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="">All severities</option>
+        {% for s in ['Low','Medium','High'] %}<option {{ 'selected' if severity == s }}>{{ s }}</option>{% endfor %}
+      </select>
+      {% if status or severity %}<a href="{{ url_for('fault_reports') }}" class="btn btn-sm btn-light">Clear</a>{% endif %}
+    </form>
+    <small class="text-muted">{{ reports|length }} report(s)</small>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-ntpc">
+      <thead><tr><th>ID</th><th>Equipment</th><th>Fault Type</th><th>Severity</th><th>Reported By</th><th>Reported At</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+      <tbody>
+      {% for r in reports %}
+        <tr>
+          <td>#{{ r.fault_id }}</td>
+          <td><span class="fw-semibold">{{ r.equip_name }}</span><br><small class="text-muted">{{ r.equip_code }}</small></td>
+          <td>{{ r.fault_type }}</td>
+          <td>{{ severity_badge(r.severity) }}</td>
+          <td>{{ r.reporter }}</td>
+          <td>{{ r.reported_at|dt('%d %b %Y, %H:%M') }}</td>
+          <td>{{ status_badge(r.status) }}</td>
+          <td class="text-end">
+            <a href="{{ url_for('view_fault', fault_id=r.fault_id) }}" class="btn btn-sm {{ 'btn-ntpc' if can('maintain') and r.status != 'Closed' else 'btn-light' }}">
+              {% if can('maintain') and r.status != 'Closed' %}<i class="bi bi-wrench"></i> Attend{% else %}<i class="bi bi-eye"></i> View{% endif %}
+            </a>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8"><div class="empty-state"><i class="bi bi-shield-check"></i>No fault reports match this filter.</div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

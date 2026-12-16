@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, severity_badge, health_bar %}
+{% block title %}Inspection #{{ insp.inspection_id }} · AI Analysis{% endblock %}
+{% block page_title %}Inspection #{{ insp.inspection_id }} — AI Analysis{% endblock %}
+{% block page_subtitle %}{{ eq.equip_name }} ({{ eq.equip_code }}) · {{ insp.inspection_date|dt }} {{ insp.inspection_time }} · by {{ insp.inspector }}{% endblock %}
+{% block actions %}
+  <a href="{{ url_for('maintenance_prediction') }}" class="btn btn-light btn-sm"><i class="bi bi-arrow-left"></i> All predictions</a>
+  {% if fault %}<a href="{{ url_for('view_fault', fault_id=fault.fault_id) }}" class="btn btn-ntpc btn-sm"><i class="bi bi-exclamation-triangle"></i> Fault #{{ fault.fault_id }}</a>{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-6"><div class="stat-card"><div class="icon bg-g-{{ 'green' if insp.overall_status == 'Normal' else ('orange' if insp.overall_status == 'Warning' else 'red') }}"><i class="bi bi-heart-pulse"></i></div><div><h3>{{ insp.health_score|float|round|int }}%</h3><span>Health score</span></div></div></div>
+  <div class="col-md-3 col-6"><div class="stat-card"><div class="icon bg-g-blue"><i class="bi bi-clipboard-check"></i></div><div><h3 class="fs-5">{{ status_badge(insp.overall_status) }}</h3><span>Overall status</span></div></div></div>
+  <div class="col-md-3 col-6"><div class="stat-card"><div class="icon bg-g-red"><i class="bi bi-bug"></i></div><div><h3 class="fs-6">{{ fault.fault_type if fault else 'No fault' }}</h3><span>Detected fault</span></div></div></div>
+  <div class="col-md-3 col-6"><div class="stat-card"><div class="icon bg-g-purple"><i class="bi bi-tools"></i></div><div><h3 class="fs-6">{{ status_badge(eq.status) }}</h3><span>Equipment now</span></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-7">
+    <div class="card-ntpc mb-3">
+      <div class="card-header"><span><i class="bi bi-speedometer2 text-primary"></i> Readings vs Operating Limits</span></div>
+      <div class="card-body">
+        {% include "_readings.html" %}
+        {% if images %}
+          <div class="section-title mt-3"><i class="bi bi-images"></i> Photos</div>
+          <div class="d-flex flex-wrap gap-2">
+            {% for img in images %}<a href="{{ url_for('static', filename=img.image_path) }}" target="_blank"><img src="{{ url_for('static', filename=img.image_path) }}" class="rounded border" style="height:110px;width:150px;object-fit:cover"></a>{% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    {% if saved %}
+    <div class="card-ntpc">
+      <div class="card-header"><span><i class="bi bi-journal-check text-success"></i> Recommendation saved at inspection time</span>{{ status_badge(saved.status) }}</div>
+      <div class="card-body">
+        <p class="mb-1">{{ saved.recommendation_text }}</p>
+        <small class="text-muted">Priority {{ saved.priority }} · {{ saved.generated_at|dt('%d %b %Y, %H:%M') }}</small>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  <div class="col-xl-5">{% include "_ai_card.html" %}</div>
+</div>
+{% endblock %}

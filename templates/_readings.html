@@ -1,0 +1,28 @@
+{# Expects `insp`, `limits`, `parameters` in context #}
+{% from "_macros.html" import status_badge %}
+<div class="table-responsive">
+  <table class="table table-ntpc mb-3">
+    <thead><tr><th>Parameter</th><th>Reading</th><th>Normal Range</th><th>Status</th></tr></thead>
+    <tbody>
+    {% for p in parameters %}{% set key = p|lower %}
+      <tr>
+        <td class="fw-semibold">{{ p }}</td>
+        <td>{{ insp[key] }} {{ limits[p].unit }}</td>
+        <td class="text-muted">{{ limits[p].min }} – {{ limits[p].max }}</td>
+        <td>{{ status_badge(insp[key ~ '_status']) }}</td>
+      </tr>
+    {% endfor %}
+      <tr><td class="fw-semibold">Oil Level</td><td>{{ insp.oil_level }} %</td><td class="text-muted">≥ 70</td><td>{{ status_badge(insp.oil_level_status) }}</td></tr>
+    </tbody>
+  </table>
+</div>
+<div class="d-flex flex-wrap gap-2">
+  {% for key, label in [('oil_leakage','Oil Leakage'),('water_leakage','Water Leakage'),('rust','Rust'),('abnormal_noise','Abnormal Noise'),('smoke','Smoke'),('loose_bolts','Loose Bolts'),('physical_damage','Physical Damage')] %}
+    {% if insp[key] == 'Yes' %}
+      <span class="badge rounded-pill text-bg-danger"><i class="bi bi-x-circle"></i> {{ label }}</span>
+    {% else %}
+      <span class="badge rounded-pill text-bg-light border text-success"><i class="bi bi-check-circle"></i> {{ label }}</span>
+    {% endif %}
+  {% endfor %}
+</div>
+{% if insp.remarks %}<div class="alert alert-light border mt-3 mb-0 small"><strong>Inspector remarks:</strong> {{ insp.remarks }}</div>{% endif %}

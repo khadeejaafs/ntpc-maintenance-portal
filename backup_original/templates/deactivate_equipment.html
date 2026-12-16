@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Delete Equipment</title>
+
+<style>
+
+body{
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:#eef5ff;
+}
+
+.container{
+    width:900px;
+    margin:40px auto;
+    background:#fff;
+    padding:30px;
+    border-radius:12px;
+    box-shadow:0 10px 25px rgba(0,0,0,.15);
+}
+
+h2{
+    text-align:center;
+    color:#0047ab;
+    margin-bottom:25px;
+}
+
+.search-box{
+    margin-bottom:20px;
+}
+
+.search-box input{
+    width:100%;
+    padding:12px;
+    border:1px solid #ccc;
+    border-radius:8px;
+    font-size:15px;
+    box-sizing:border-box;
+}
+
+.search-box input:focus{
+    border-color:#0d6efd;
+    outline:none;
+    box-shadow:0 0 8px rgba(13,110,253,.3);
+}
+
+.table-container{
+    overflow-x:auto;
+}
+
+table{
+    width:100%;
+    border-collapse:collapse;
+}
+
+th{
+    background:#0d6efd;
+    color:white;
+    padding:12px;
+}
+
+td{
+    padding:10px;
+    text-align:center;
+    border-bottom:1px solid #ddd;
+}
+
+tr:nth-child(even){
+    background:#f7fbff;
+}
+
+tr:hover{
+    background:#e9f3ff;
+}
+
+.delete-btn{
+
+    background:#dc3545;
+    color:white;
+    border:none;
+    padding:8px 18px;
+    border-radius:6px;
+    cursor:pointer;
+    transition:.3s;
+}
+
+.delete-btn:hover{
+
+    background:#b02a37;
+}
+
+.active{
+    color:green;
+    font-weight:bold;
+}
+
+.inactive{
+    color:red;
+    font-weight:bold;
+}
+
+.under_maintenance{
+    color:#ff9800;
+    font-weight:bold;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Delete Equipment</h2>
+
+<div class="search-box">
+<input
+type="text"
+id="searchInput"
+placeholder="Search by Equipment ID">
+</div>
+
+<div class="table-container">
+
+<table id="equipmentTable">
+
+<thead>
+
+<tr>
+
+<th>ID</th>
+<th>Equipment Code</th>
+<th>Equipment Name</th>
+<th>Department</th>
+<th>Location</th>
+<th>Status</th>
+<th>Delete</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for equipment in equipments %}
+
+<tr>
+
+{{ equipment[0] }}   <!-- equip_id -->
+{{ equipment[1] }}   <!-- equip_code -->
+{{ equipment[2] }}   <!-- equip_name -->
+{{ equipment[3] }}   <!-- dept_id -->
+{{ equipment[4] }}   <!-- location -->
+
+<td>
+
+{% if equipment[5] == "Active" %}
+<span class="active">Active</span>
+
+{% elif equipment[5] == "Under Maintenance" %}
+<span class="under_maintenance">Under Maintenance</span>
+
+{% else %}
+<span class="inactive">Inactive</span>
+
+{% endif %}
+
+</td>
+
+<td>
+
+<form action="{{ url_for('deactivate_equipment', id=equipment[0]) }}" method="POST">
+onsubmit="return confirm('Are you sure you want to delete this equipment?');">
+
+<button class="delete-btn">
+Delete
+</button>
+
+</form>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+const search=document.getElementById("searchInput");
+
+search.addEventListener("keyup",function(){
+
+let value=this.value.toLowerCase();
+
+let rows=document.querySelectorAll("#equipmentTable tbody tr");
+
+rows.forEach(function(row){
+
+row.style.display=row.innerText.toLowerCase().includes(value)
+? ""
+: "none";
+
+});
+
+});
+
+</script>
+
+</body>
+</html>

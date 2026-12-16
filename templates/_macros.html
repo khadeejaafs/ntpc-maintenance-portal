@@ -1,0 +1,27 @@
+{% macro status_badge(status) -%}
+{%- set colors = {
+  'Active':'success', 'Normal':'success', 'Completed':'success', 'Closed':'success', 'Accepted':'info',
+  'Under Maintenance':'warning', 'Warning':'warning', 'In Progress':'primary', 'Pending':'secondary',
+  'Open':'danger', 'Critical':'danger', 'Inactive':'secondary', 'Abnormal':'danger', 'Rejected':'dark'
+} -%}
+<span class="badge rounded-pill text-bg-{{ colors.get(status, 'secondary') }}">{{ status or '-' }}</span>
+{%- endmacro %}
+
+{% macro severity_badge(sev) -%}
+{%- set colors = {'Low':'success', 'Medium':'warning', 'High':'danger', 'Critical':'danger'} -%}
+<span class="badge text-bg-{{ colors.get(sev, 'secondary') }}">
+  {% if sev in ('High','Critical') %}<i class="bi bi-exclamation-octagon-fill me-1"></i>{% endif %}{{ sev or '-' }}
+</span>
+{%- endmacro %}
+
+{% macro health_bar(score) -%}
+{%- if score is none -%}<span class="text-muted">-</span>
+{%- else -%}
+{%- set s = score|float -%}
+{%- set color = '#12b76a' if s >= 90 else ('#f79009' if s >= 70 else '#f04438') -%}
+<div class="d-flex align-items-center gap-2">
+  <div class="health-bar flex-grow-1"><div style="width:{{ s }}%;background:{{ color }}"></div></div>
+  <small class="fw-semibold" style="color:{{ color }}">{{ s|round|int }}%</small>
+</div>
+{%- endif -%}
+{%- endmacro %}

@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, severity_badge, health_bar %}
+{% block title %}Fault #{{ fault.fault_id }}{% endblock %}
+{% block page_title %}Fault Report #{{ fault.fault_id }}{% endblock %}
+{% block page_subtitle %}{{ fault.fault_type }} · {{ fault.equip_name }} ({{ fault.equip_code }}){% endblock %}
+{% block actions %}
+  <a href="{{ url_for('fault_reports') }}" class="btn btn-light btn-sm"><i class="bi bi-arrow-left"></i> All faults</a>
+  <a href="{{ url_for('equipment_detail', id=fault.equip_id) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-tools"></i> Equipment</a>
+{% endblock %}
+
+{% block content %}
+<!-- Workflow tracker -->
+{% set steps = ['Open', 'In Progress', 'Closed'] %}
+{% set current = steps.index(fault.status) if fault.status in steps else 0 %}
+<div class="card-ntpc mb-4">
+  <div class="card-body d-flex align-items-center justify-content-between flex-wrap gap-3">
+    <div class="d-flex align-items-center gap-2 flex-wrap">
+      {% for s in steps %}
+        <span class="badge rounded-pill fs-6 {{ 'text-bg-primary' if loop.index0 == current else ('text-bg-success' if loop.index0 < current else 'text-bg-light border') }}">
+          {% if loop.index0 < current %}<i class="bi bi-check-lg"></i>{% endif %} {{ s }}
+        </span>
+        {% if not loop.last %}<i class="bi bi-chevron-right text-muted"></i>{% endif %}
+      {% endfor %}
+    </div>
+    <div class="d-flex gap-2 align-items-center">
+      Severity {{ severity_badge(fault.severity) }} · Equipment {{ status_badge(fault.equip_status) }}
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-xl-7">
+    <div class="card-ntpc mb-3">
+      <div class="card-header"><span><i class="bi bi-info-circle text-primary"></i> Fault Information</span></div>
+      <div class="card-body">
+        <dl class="row kv mb-0">
+          <dt class="col-sm-3">Equipment</dt><dd class="col-sm-3">{{ fault.equip_name }}</dd>
+          <dt class="col-sm-3">Location</dt><dd class="col-sm-3">{{ fault.location or '-' }}</dd>
+          <dt class="col-sm-3">Fault type</dt><dd class="col-sm-3">{{ fault.fault_type }}</dd>
+          <dt class="col-sm-3">Reported by</dt><dd class="col-sm-3">{{ fault.reporter }}</dd>
+          <dt class="col-sm-3">Reported at</dt><dd class="col-sm-3">{{ fault.reported_at|dt('%d %b %Y, %H:%M') }}</dd>
+          <dt class="col-sm-3">Inspection</dt><dd class="col-sm-3"><a href="{{ url_for('prediction', inspection_id=fault.inspection_id) }}">#{{ fault.inspection_id }}</a></dd>
+          {% if insp %}<dt class="col-sm-3">Health score</dt><dd class="col-sm-9" style="max-width:300px">{{ health_bar(insp.health_score) }}</dd>{% endif %}
+          {% if fault.action_taken %}<dt class="col-sm-3">Action taken</dt><dd class="col-sm-9">{{ fault.action_taken }}</dd>{% endif %}
+        </dl>
+      </div>
+    </div>
+    {% if insp %}
+    <div class="card-ntpc">
+      <div class="card-header"><span><i class="bi bi-speedometer2 text-primary"></i> Inspection Readings</span><small class="text-muted">{{ insp.inspection_date|dt }} by {{ insp.inspector }}</small></div>
+      <div class="card-body">
+        {% include "_readings.html" %}
+        {% if images %}
+          <div class="section-title mt-3"><i class="bi bi-images"></i> Inspection Photos</div>
+          <div class="d-flex flex-wrap gap-2">
+            {% for img in images %}
+              <a href="{{ url_for('static', filename=img.image_path) }}" target="_blank"><img src="{{ url_for('static', filename=img.image_path) }}" class="rounded border" style="height:110px;width:150px;object-fit:cover"></a>
+            {% endfor %}
+          </div>
+        {% endif %}
+      </div>
+    </div>
+    {% endif %}
+  </div>
+  <div class="col-xl-5">
+    {% if ai %}{% include "_ai_card.html" %}{% endif %}
+  </div>
+</div>
+
+{% if can('maintain') %}
+<div class="row g-3 mb-4" id="maintenance">
+  <div class="col-lg-4">
+    <div class="card-ntpc h-100">
+      <div class="card-header"><span><i class="bi bi-flag text-warning"></i> Update Fault Status</span></div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('update_fault', fault_id=fault.fault_id) }}">
+          <select name="status" class="form-select mb-3">
+            {% for s in steps %}<option {{ 'selected' if fault.status == s }}>{{ s }}</option>{% endfor %}
+          </select>
+          <button class="btn btn-outline-primary w-100"><i class="bi bi-arrow-repeat"></i> Update Status</button>
+        </form>
+        <small class="text-muted d-block mt-3">"In Progress" moves the equipment to Under Maintenance. Logging a <b>Completed</b> maintenance record closes the fault and returns the equipment to service.</small>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card-ntpc">
+      <div class="card-header"><span><i class="bi bi-wrench-adjustable text-success"></i> Log Maintenance Work</span></div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('update_maintenance', fault_id=fault.fault_id) }}">
+          <div class="row g-3">
+            <div class="col-md-4">
+              <label class="form-label">Maintenance Date *</label>
+              <input type="date" class="form-control" name="maintenance_date" required value="{{ today.strftime('%Y-%m-%d') }}">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Next Maintenance Date</label>
+              <input type="date" class="form-control" name="next_maintenance_date">
+            </div>
+            <div class="col-md-4">
+              <label class="form-label">Status *</label>
+              <select class="form-select" name="status">
+                <option>In Progress</option><option>Completed</option><option>Pending</option>
+              </select>
+            </div>
+            <div class="col-12">
+              <label class="form-label d-flex justify-content-between">Repair Action *
+                {% if ai %}<a href="#" class="small" data-text="{{ ai.action }}: {{ ai.checks|join('; ') }}" onclick="document.getElementById('repair_action').value=this.dataset.text;return false;"><i class="bi bi-magic"></i> Use AI recommendation</a>{% endif %}
+              </label>
+              <textarea class="form-control" name="repair_action" id="repair_action" rows="3" required placeholder="Describe the work done"></textarea>
+            </div>
+            <div class="col-12">
+              <label class="form-label">Remarks</label>
+              <textarea class="form-control" name="remarks" rows="2"></textarea>
+            </div>
+          </div>
+          <button class="btn btn-ntpc mt-3 px-4"><i class="bi bi-save"></i> Save Maintenance Record</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<div class="card-ntpc">
+  <div class="card-header"><span><i class="bi bi-clock-history text-primary"></i> Maintenance Log for this Fault</span></div>
+  <div class="table-responsive">
+    <table class="table table-ntpc">
+      <thead><tr><th>Date</th><th>Engineer</th><th>Repair Action</th><th>Next Due</th><th>Remarks</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for m in records %}
+        <tr><td>{{ m.maintenance_date|dt }}</td><td>{{ m.engineer }}</td><td>{{ m.repair_action }}</td>
+          <td>{{ m.next_maintenance_date|dt }}</td><td>{{ m.remarks or '-' }}</td><td>{{ status_badge(m.status) }}</td></tr>
+      {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-4">No maintenance logged yet.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

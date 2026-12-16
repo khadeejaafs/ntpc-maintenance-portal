@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Edit Equipment</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#eef5ff;
+}
+
+.container{
+width:550px;
+margin:50px auto;
+background:#fff;
+padding:30px;
+border-radius:12px;
+box-shadow:0 10px 25px rgba(0,0,0,.15);
+}
+
+h2{
+text-align:center;
+color:#0047ab;
+margin-bottom:25px;
+}
+
+input,select{
+width:100%;
+padding:12px;
+margin:10px 0;
+border:1px solid #ccc;
+border-radius:8px;
+font-size:15px;
+box-sizing:border-box;
+transition:.3s;
+}
+
+input:focus,select:focus{
+border-color:#0d6efd;
+outline:none;
+box-shadow:0 0 8px rgba(13,110,253,.3);
+}
+
+button{
+width:100%;
+padding:13px;
+background:#0d6efd;
+color:#fff;
+border:none;
+border-radius:8px;
+font-size:17px;
+cursor:pointer;
+transition:.3s;
+}
+
+button:hover{
+background:#0047ab;
+}
+
+.success{
+display:none;
+text-align:center;
+color:green;
+font-weight:bold;
+margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Edit Equipment</h2>
+
+
+<div style="display:flex;gap:10px;margin-bottom:20px;">
+<input type="text" id="searchEquipmentID" placeholder="Search Equipment ID">
+<button type="button" id="searchBtn" style="width:180px;">Search</button>
+</div>
+
+<form action="{{ url_for('edit_equipment', id=equipment[0]) }}" method="POST">
+    
+    <input
+type="text"
+name="equip_code"
+value="{{ equipment[1] }}"
+required>
+
+    <!-- New Field -->
+    <input
+type="text"
+name="equip_id"
+value="{{ equipment[0] }}"
+readonly>
+
+    <input
+type="text"
+name="equip_name"
+value="{{ equipment[2] }}"
+required>
+
+    <input
+type="text"
+name="equip_type"
+value="{{ equipment[3] }}"
+required>
+
+    <select name="dept_id" required>
+    {% for dept in departments %}
+        <option value="{{ dept[0] }}"
+            {% if dept[0] == equipment[4] %}
+                selected
+            {% endif %}
+        >
+            {{ dept[1] }}
+        </option>
+    {% endfor %}
+</select>
+
+    <input
+type="text"
+name="location"
+value="{{ equipment[8] }}"
+required>
+
+    <input
+type="text"
+name="manufacturer"
+value="{{ equipment[5] }}"
+required>
+    <input type="text" name="model" placeholder="Model" required>
+
+    <!-- New Field -->
+    <label style="font-weight:bold;color:#0047ab;">Last Inspection Date</label>
+    <input
+type="date"
+name="last_inspection_date"
+value="{{ equipment[7] }}"
+required>
+
+    <input type="date" name="installation_date"value="{{ equipment[6] }}" required>
+
+    <input
+type="text"
+name="qr_code_path"
+value="{{ equipment[10] }}"
+required>
+
+    <select name="status">
+
+<option value="Active"
+{% if equipment[9]=="Active" %}selected{% endif %}>
+Active
+</option>
+
+<option value="Inactive"
+{% if equipment[9]=="Inactive" %}selected{% endif %}>
+Inactive
+</option>
+
+<option value="Under Maintenance"
+{% if equipment[9]=="Under Maintenance" %}selected{% endif %}>
+Under Maintenance
+</option>
+
+</select>
+
+    <button type="submit">Update Equipment</button>
+</form>
+
+<p id="msg" class="success">Equipment Updated Successfully ✔<br>Previous record has been saved to Maintenance History.</p>
+</div>
+
+<script>
+const form=document.querySelector("form");
+form.addEventListener("submit",function(e){
+const inputs=document.querySelectorAll("input,select");
+for(let i=0;i<inputs.length;i++){
+
+if(inputs[i].value.trim()==""){
+alert("Please fill all fields.");
+e.preventDefault();
+return;
+}
+}
+
+document.getElementById("msg").style.display="block";
+});
+
+
+document.getElementById("searchBtn").addEventListener("click",function(){
+const id=document.getElementById("searchEquipmentID").value.trim();
+if(id===""){
+alert("Enter Equipment ID.");
+return;
+}
+// Flask endpoint example
+window.location.href="/edit_equipment/"+id;
+});
+
+form.addEventListener("submit",function(e){
+if(!confirm("Update this equipment?\n\nThe previous record will be stored in Maintenance History.")){
+e.preventDefault();
+return;
+}
+});
+
+
+</script>
+
+</body>
+</html>

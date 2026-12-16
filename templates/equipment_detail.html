@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, severity_badge, health_bar %}
+{% block title %}{{ eq.equip_name }}{% endblock %}
+{% block page_title %}{{ eq.equip_name }} <small class="text-muted fs-6">{{ eq.equip_code }}</small>{% endblock %}
+{% block page_subtitle %}{{ eq.equip_type }} · {{ eq.dept_name }} · {{ eq.location or 'Location not set' }}{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>{% endblock %}
+{% block actions %}
+  <a href="{{ url_for('equipment') }}" class="btn btn-light btn-sm"><i class="bi bi-arrow-left"></i> Back</a>
+  {% if can('inspect') and eq.status != 'Inactive' %}
+    <a href="{{ url_for('inspection', equip_id=eq.equip_id) }}" class="btn btn-ntpc btn-sm"><i class="bi bi-clipboard-plus"></i> Inspect</a>
+  {% endif %}
+  {% if can('manage_equipment') %}
+    <a href="{{ url_for('edit_equipment', id=eq.equip_id) }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-pencil"></i> Edit</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-lg-4">
+    <div class="card-ntpc h-100">
+      <div class="card-header"><span><i class="bi bi-info-circle text-primary"></i> Details</span>{{ status_badge(eq.status) }}</div>
+      <div class="card-body">
+        <dl class="row kv mb-0">
+          <dt class="col-6">Code</dt><dd class="col-6">{{ eq.equip_code }}</dd>
+          <dt class="col-6">Type</dt><dd class="col-6">{{ eq.equip_type }}</dd>
+          <dt class="col-6">Department</dt><dd class="col-6">{{ eq.dept_name }}</dd>
+          <dt class="col-6">Manufacturer</dt><dd class="col-6">{{ eq.manufacturer or '-' }}</dd>
+          <dt class="col-6">Installed</dt><dd class="col-6">{{ eq.installation_date|dt }}</dd>
+          <dt class="col-6">Last inspection</dt><dd class="col-6">{{ eq.last_inspection_date|dt }}</dd>
+          <dt class="col-6">Location</dt><dd class="col-6">{{ eq.location or '-' }}</dd>
+          <dt class="col-6">Latest health</dt><dd class="col-6">{{ health_bar(inspections[0].health_score if inspections else none) }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-8">
+    <div class="card-ntpc h-100">
+      <div class="card-header"><span><i class="bi bi-graph-up text-success"></i> Health Score Trend</span><small class="text-muted">last {{ trend|length }} inspections</small></div>
+      <div class="card-body">
+        {% if trend %}<canvas id="trendChart" height="110"></canvas>
+        {% else %}<div class="empty-state"><i class="bi bi-graph-up"></i>No inspections yet.</div>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Operating limits -->
+<div class="card-ntpc mb-4">
+  <div class="card-header"><span><i class="bi bi-sliders text-primary"></i> Operating Limits</span>
+    <small class="text-muted">Readings outside these ranges are marked Abnormal during inspection</small></div>
+  <div class="card-body">
+    <form method="post" action="{{ url_for('update_parameters', id=eq.equip_id) }}">
+      <div class="table-responsive">
+        <table class="table table-ntpc">
+          <thead><tr><th>Parameter</th><th>Minimum</th><th>Maximum</th><th>Unit</th><th></th></tr></thead>
+          <tbody>
+          {% for p in parameters %}{% set l = limits[p] %}
+            <tr>
+              <td class="fw-semibold">{{ p }}</td>
+              {% if can('manage_equipment') %}
+                <td><input type="number" step="0.01" name="{{ p }}_min" value="{{ l.min }}" class="form-control form-control-sm" style="max-width:130px"></td>
+                <td><input type="number" step="0.01" name="{{ p }}_max" value="{{ l.max }}" class="form-control form-control-sm" style="max-width:130px"></td>
+              {% else %}
+                <td>{{ l.min }}</td><td>{{ l.max }}</td>
+              {% endif %}
+              <td>{{ l.unit }}</td>
+              <td>{% if not l.configured %}<span class="badge text-bg-light border" title="Using portal default">default</span>{% endif %}</td>
+            </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% if can('manage_equipment') %}<button class="btn btn-ntpc btn-sm"><i class="bi bi-save"></i> Save limits</button>{% endif %}
+    </form>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-xl-6">
+    <div class="card-ntpc h-100">
+      <div class="card-header"><span><i class="bi bi-clipboard-data text-primary"></i> Inspections</span></div>
+      <div class="table-responsive">
+        <table class="table table-ntpc">
+          <thead><tr><th>Date</th><th>Inspector</th><th style="min-width:120px">Health</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+          {% for i in inspections %}
+            <tr><td>{{ i.inspection_date|dt }}</td><td>{{ i.inspector }}</td><td>{{ health_bar(i.health_score) }}</td>
+              <td>{{ status_badge(i.overall_status) }}</td>
+              <td><a class="btn btn-sm btn-light" href="{{ url_for('prediction', inspection_id=i.inspection_id) }}" title="AI analysis"><i class="bi bi-cpu"></i></a></td></tr>
+          {% else %}<tr><td colspan="5" class="text-center text-muted py-4">No inspections</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-6">
+    <div class="card-ntpc mb-3">
+      <div class="card-header"><span><i class="bi bi-exclamation-triangle text-danger"></i> Fault Reports</span></div>
+      <div class="table-responsive">
+        <table class="table table-ntpc">
+          <thead><tr><th>#</th><th>Fault</th><th>Severity</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+          {% for f in faults %}
+            <tr><td>{{ f.fault_id }}</td><td>{{ f.fault_type }}</td><td>{{ severity_badge(f.severity) }}</td><td>{{ status_badge(f.status) }}</td>
+              <td><a class="btn btn-sm btn-light" href="{{ url_for('view_fault', fault_id=f.fault_id) }}"><i class="bi bi-eye"></i></a></td></tr>
+          {% else %}<tr><td colspan="5" class="text-center text-muted py-4">No faults reported</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="card-ntpc">
+      <div class="card-header"><span><i class="bi bi-wrench text-warning"></i> Maintenance Records</span></div>
+      <div class="table-responsive">
+        <table class="table table-ntpc">
+          <thead><tr><th>Date</th><th>Engineer</th><th>Action</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for m in records %}
+            <tr><td>{{ m.maintenance_date|dt }}</td><td>{{ m.engineer }}</td><td>{{ m.repair_action|truncate(40) }}</td><td>{{ status_badge(m.status) }}</td></tr>
+          {% else %}<tr><td colspan="4" class="text-center text-muted py-4">No maintenance yet</td></tr>{% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{% if trend %}
+<script>
+const trend = {{ trend|tojson }};
+new Chart(document.getElementById('trendChart'), {
+  type: 'line',
+  data: { labels: trend.map(t => t.date),
+    datasets: [{ label: 'Health score %', data: trend.map(t => t.score), borderColor: '#2d63ff',
+      backgroundColor: 'rgba(45,99,255,.12)', fill: true, tension: .3, pointRadius: 4 }] },
+  options: { scales: { y: { min: 0, max: 100 } }, plugins: { legend: { display: false } } }
+});
+</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,5 @@
+MYSQL_HOST = "localhost"
+MYSQL_USER = "root"
+MYSQL_PASSWORD = "my_sql_password"
+MYSQL_DB = "NTPC"
+SECRET_KEY = "change_this_secret_key"

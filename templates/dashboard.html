@@ -1,0 +1,137 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, severity_badge, health_bar %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Welcome back, {{ name }} 👋{% endblock %}
+{% block page_subtitle %}{{ role }} · Plant equipment overview{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-xl-3 col-sm-6">
+    <a class="stat-card" href="{{ url_for('equipment') }}">
+      <div class="icon bg-g-blue"><i class="bi bi-tools"></i></div>
+      <div><h3>{{ cards.total_equipment }}</h3><span>Total Equipment</span></div>
+    </a>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <a class="stat-card" href="{{ url_for('equipment', status='Active') }}">
+      <div class="icon bg-g-green"><i class="bi bi-check-circle-fill"></i></div>
+      <div><h3>{{ cards.healthy }}</h3><span>Healthy / Active</span></div>
+    </a>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <a class="stat-card" href="{{ url_for('fault_reports', status='Open') }}">
+      <div class="icon bg-g-red"><i class="bi bi-exclamation-triangle-fill"></i></div>
+      <div><h3>{{ cards.open_faults }}</h3><span>Open Fault Reports</span></div>
+    </a>
+  </div>
+  <div class="col-xl-3 col-sm-6">
+    <a class="stat-card" href="{{ url_for('equipment', status='Under Maintenance') }}">
+      <div class="icon bg-g-orange"><i class="bi bi-wrench-adjustable-circle-fill"></i></div>
+      <div><h3>{{ cards.under_maintenance }}</h3><span>Under Maintenance</span></div>
+    </a>
+  </div>
+</div>
+
+<!-- Quick actions -->
+<div class="card-ntpc mb-4">
+  <div class="card-body d-flex flex-wrap gap-2 align-items-center">
+    <span class="fw-semibold me-2"><i class="bi bi-lightning-charge-fill text-warning"></i> Quick actions</span>
+    {% if can('inspect') %}<a href="{{ url_for('inspection') }}" class="btn btn-ntpc btn-sm"><i class="bi bi-clipboard-plus"></i> New Inspection</a>{% endif %}
+    {% if can('manage_equipment') %}<a href="{{ url_for('add_equipment') }}" class="btn btn-outline-primary btn-sm"><i class="bi bi-plus-circle"></i> Add Equipment</a>{% endif %}
+    {% if can('maintain') %}<a href="{{ url_for('fault_reports', status='Open') }}" class="btn btn-outline-danger btn-sm"><i class="bi bi-tools"></i> Attend Open Faults</a>{% endif %}
+    <a href="{{ url_for('maintenance_prediction') }}" class="btn btn-outline-dark btn-sm"><i class="bi bi-cpu"></i> AI Prediction</a>
+    {% if can('reports') %}<a href="{{ url_for('reports') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-bar-chart-line"></i> Reports</a>{% endif %}
+    <span class="ms-auto text-muted small">{{ cards.inspections }} inspections · average health {{ cards.avg_health }}%</span>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-lg-5">
+    <div class="card-ntpc h-100">
+      <div class="card-header"><span><i class="bi bi-pie-chart-fill text-primary"></i> Equipment Status</span></div>
+      <div class="card-body" style="height:290px"><canvas id="statusChart"></canvas></div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="card-ntpc h-100">
+      <div class="card-header">
+        <span><i class="bi bi-exclamation-triangle-fill text-danger"></i> Recent Fault Reports</span>
+        <a href="{{ url_for('fault_reports') }}" class="small">View all</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-ntpc">
+          <thead><tr><th>#</th><th>Equipment</th><th>Fault</th><th>Severity</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+          {% for f in recent_faults %}
+            <tr>
+              <td>{{ f.fault_id }}</td><td>{{ f.equip_name }}</td><td>{{ f.fault_type }}</td>
+              <td>{{ severity_badge(f.severity) }}</td><td>{{ status_badge(f.status) }}</td>
+              <td><a href="{{ url_for('view_fault', fault_id=f.fault_id) }}" class="btn btn-sm btn-light"><i class="bi bi-eye"></i></a></td>
+            </tr>
+          {% else %}
+            <tr><td colspan="6"><div class="empty-state"><i class="bi bi-emoji-smile"></i>No fault reports yet.</div></td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card-ntpc h-100">
+      <div class="card-header">
+        <span><i class="bi bi-clipboard-data text-primary"></i> Latest Inspections</span>
+        <a href="{{ url_for('inspections') }}" class="small">View all</a>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-ntpc">
+          <thead><tr><th>Date</th><th>Equipment</th><th>Inspector</th><th style="min-width:140px">Health</th><th>Status</th></tr></thead>
+          <tbody>
+          {% for i in recent_inspections %}
+            <tr onclick="location.href='{{ url_for('prediction', inspection_id=i.inspection_id) }}'" style="cursor:pointer">
+              <td>{{ i.inspection_date|dt }}</td><td>{{ i.equip_name }}</td><td>{{ i.inspector }}</td>
+              <td>{{ health_bar(i.health_score) }}</td><td>{{ status_badge(i.overall_status) }}</td>
+            </tr>
+          {% else %}
+            <tr><td colspan="5"><div class="empty-state"><i class="bi bi-clipboard"></i>No inspections recorded.</div></td></tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card-ntpc h-100">
+      <div class="card-header"><span><i class="bi bi-calendar-event text-success"></i> Upcoming Maintenance</span></div>
+      <div class="card-body">
+        {% for u in upcoming %}
+          <a href="{{ url_for('equipment_detail', id=u.equip_id) }}" class="d-flex justify-content-between align-items-center border-bottom py-2 text-decoration-none text-reset">
+            <div><div class="fw-semibold">{{ u.equip_name }}</div><small class="text-muted">{{ u.repair_action|truncate(50) }}</small></div>
+            <span class="badge text-bg-light border">{{ u.next_maintenance_date|dt }}</span>
+          </a>
+        {% else %}
+          <div class="empty-state"><i class="bi bi-calendar2-check"></i>No scheduled maintenance.<br><small>Set a "next maintenance date" when logging work.</small></div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const statusData = {{ status_chart|tojson }};
+const colorFor = {'Active':'#12b76a','Under Maintenance':'#f79009','Inactive':'#98a2b3'};
+new Chart(document.getElementById('statusChart'), {
+  type: 'doughnut',
+  data: {
+    labels: statusData.map(r => r.status),
+    datasets: [{ data: statusData.map(r => r.n), backgroundColor: statusData.map(r => colorFor[r.status] || '#2d63ff'), borderWidth: 0 }]
+  },
+  options: { maintainAspectRatio: false, cutout: "65%", plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}

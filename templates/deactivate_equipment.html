@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Activate / Deactivate{% endblock %}
+{% block page_title %}Activate / Deactivate Equipment{% endblock %}
+{% block page_subtitle %}Inactive equipment is hidden from the inspection form{% endblock %}
+{% block actions %}<a href="{{ url_for('equipment') }}" class="btn btn-light btn-sm"><i class="bi bi-arrow-left"></i> Equipment</a>{% endblock %}
+
+{% block content %}
+<div class="card-ntpc">
+  <div class="table-responsive">
+    <table class="table table-ntpc">
+      <thead><tr><th>Code</th><th>Name</th><th>Department</th><th>Location</th><th>Open Faults</th><th>Status</th><th class="text-end">Action</th></tr></thead>
+      <tbody>
+      {% for e in equipments %}
+        <tr>
+          <td class="fw-semibold">{{ e.equip_code }}</td>
+          <td><a href="{{ url_for('equipment_detail', id=e.equip_id) }}" class="text-decoration-none">{{ e.equip_name }}</a></td>
+          <td>{{ e.dept_name }}</td><td>{{ e.location or '-' }}</td><td>{{ e.open_faults }}</td>
+          <td>{{ status_badge(e.status) }}</td>
+          <td class="text-end">
+            {% if e.status == 'Inactive' %}
+              <form method="post" action="{{ url_for('activate_equipment', id=e.equip_id) }}" class="d-inline">
+                <button class="btn btn-sm btn-outline-success"><i class="bi bi-power"></i> Activate</button>
+              </form>
+            {% else %}
+              <form method="post" action="{{ url_for('deactivate_equipment', id=e.equip_id) }}" class="d-inline"
+                    onsubmit="return confirm('Deactivate {{ e.equip_name }}? It will no longer appear in inspections.')">
+                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-slash-circle"></i> Deactivate</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

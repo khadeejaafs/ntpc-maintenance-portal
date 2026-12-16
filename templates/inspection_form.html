@@ -1,0 +1,170 @@
+{% extends "base.html" %}
+{% block title %}New Inspection{% endblock %}
+{% block page_title %}Equipment Inspection Form{% endblock %}
+{% block page_subtitle %}Readings are checked live against each equipment's operating limits{% endblock %}
+{% block head %}
+<style>
+.reading.is-ok{border-color:#12b76a;background:#f3fdf8;}
+.reading.is-bad{border-color:#f04438;background:#fff5f4;}
+.limit-hint{font-size:12px;}
+.check-tile{border:1px solid #e3e9f5;border-radius:12px;padding:12px 14px;cursor:pointer;transition:.2s;height:100%;}
+.check-tile:has(input:checked){border-color:#f04438;background:#fff5f4;}
+.score-ring{width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-size:28px;font-weight:700;margin:0 auto 10px;}
+</style>
+{% endblock %}
+
+{% block content %}
+<form action="{{ url_for('save_inspection') }}" method="POST" enctype="multipart/form-data" id="inspForm">
+<div class="row g-3">
+  <div class="col-xl-8">
+    <div class="card-ntpc mb-3">
+      <div class="card-body">
+        <div class="section-title"><i class="bi bi-tools"></i> Equipment Details</div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Equipment *</label>
+            <select name="equip_id" id="equip_id" class="form-select" required>
+              <option value="">Select equipment</option>
+              {% for e in equipments %}
+                <option value="{{ e.equip_id }}" {{ 'selected' if selected == e.equip_id }}>{{ e.equip_code }} — {{ e.equip_name }}{{ ' (Under Maintenance)' if e.status == 'Under Maintenance' }}</option>
+              {% endfor %}
+            </select>
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Date *</label>
+            <input type="date" name="inspection_date" class="form-control" required value="{{ now.strftime('%Y-%m-%d') }}" max="{{ now.strftime('%Y-%m-%d') }}">
+          </div>
+          <div class="col-md-3">
+            <label class="form-label">Time *</label>
+            <input type="time" name="inspection_time" class="form-control" required value="{{ now.strftime('%H:%M') }}">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-ntpc mb-3">
+      <div class="card-body">
+        <div class="section-title"><i class="bi bi-speedometer2"></i> Sensor Readings</div>
+        <div class="row g-3">
+          {% for key, label, unit in [('temperature','Temperature','°C'),('pressure','Pressure','bar'),('vibration','Vibration','mm/s'),('current','Current','A'),('voltage','Voltage','V')] %}
+          <div class="col-md-4">
+            <label class="form-label">{{ label }} ({{ unit }}) *</label>
+            <input type="number" step="0.01" name="{{ key }}" data-param="{{ label }}" class="form-control reading" required placeholder="{{ label }}">
+            <div class="limit-hint text-muted" id="hint-{{ label }}">Select equipment to see limits</div>
+          </div>
+          {% endfor %}
+          <div class="col-md-4">
+            <label class="form-label">Oil Level (%) *</label>
+            <input type="number" step="0.1" min="0" max="100" name="oil_level" id="oil_level" class="form-control reading" required value="80">
+            <div class="limit-hint text-muted">Normal ≥ 70%</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card-ntpc mb-3">
+      <div class="card-body">
+        <div class="section-title"><i class="bi bi-shield-check"></i> Physical Inspection Checklist <small class="text-muted fw-normal">(tick what you observed)</small></div>
+        <div class="row g-2">
+          {% for key, label, icon in [('oil_leakage','Oil Leakage','bi-droplet-fill'),('water_leakage','Water Leakage','bi-water'),('rust','Rust / Corrosion','bi-bug'),('abnormal_noise','Abnormal Noise','bi-volume-up-fill'),('smoke','Smoke','bi-cloud-haze2-fill'),('loose_bolts','Loose Bolts','bi-nut-fill'),('physical_damage','Physical Damage','bi-hammer')] %}
+          <div class="col-md-4 col-6">
+            <label class="check-tile d-flex align-items-center gap-2">
+              <input class="form-check-input m-0 fault-check" type="checkbox" name="{{ key }}" id="{{ key }}">
+              <i class="bi {{ icon }} text-danger"></i> {{ label }}
+            </label>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <div class="card-ntpc">
+      <div class="card-body">
+        <div class="section-title"><i class="bi bi-camera"></i> Evidence &amp; Remarks</div>
+        <div class="mb-3">
+          <label class="form-label">Equipment Images</label>
+          <input type="file" name="inspection_images" class="form-control" accept="image/*" multiple>
+          <small class="text-muted">You can attach multiple images (max 10 MB total).</small>
+        </div>
+        <label class="form-label">Remarks</label>
+        <textarea class="form-control" name="remarks" rows="4" placeholder="Observations, readings context, anything unusual..."></textarea>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-xl-4">
+    <div class="card-ntpc position-sticky" style="top:96px">
+      <div class="card-header"><span><i class="bi bi-heart-pulse text-danger"></i> Live Health Preview</span></div>
+      <div class="card-body text-center">
+        <div class="score-ring" id="scoreRing">100%</div>
+        <h5 id="scoreStatus" class="mb-1">Normal</h5>
+        <p class="text-muted small mb-3" id="scoreNote">A fault report and AI recommendation are generated automatically when the score drops below 90%.</p>
+        <ul class="list-group list-group-flush text-start small mb-3" id="issues"></ul>
+        <button type="submit" class="btn btn-ntpc w-100 py-2"><i class="bi bi-check-circle"></i> Save Inspection</button>
+        <button type="reset" class="btn btn-light w-100 mt-2" onclick="setTimeout(update,0)"><i class="bi bi-arrow-clockwise"></i> Reset</button>
+      </div>
+    </div>
+  </div>
+</div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Mirrors the scoring rules in app.py (save_inspection) for a live preview.
+let limits = null;
+const penalties = {oil_leakage:10, water_leakage:10, rust:5, abnormal_noise:10, smoke:15, loose_bolts:5, physical_damage:15};
+
+async function loadLimits(){
+  const id = document.getElementById('equip_id').value;
+  limits = null;
+  if(id){
+    const res = await fetch(`/api/equipment/${id}/limits`);
+    limits = await res.json();
+  }
+  document.querySelectorAll('[data-param]').forEach(inp => {
+    const p = inp.dataset.param, hint = document.getElementById('hint-' + p);
+    hint.textContent = limits ? `Normal range: ${limits[p].min} – ${limits[p].max} ${limits[p].unit}` : 'Select equipment to see limits';
+  });
+  update();
+}
+
+function update(){
+  let score = 100; const issues = [];
+  document.querySelectorAll('[data-param]').forEach(inp => {
+    inp.classList.remove('is-ok','is-bad');
+    if(!limits || inp.value === '') return;
+    const v = parseFloat(inp.value), l = limits[inp.dataset.param];
+    const ok = v >= l.min && v <= l.max;
+    inp.classList.add(ok ? 'is-ok' : 'is-bad');
+    if(!ok){ score -= 10; issues.push(`${inp.dataset.param} out of range (${v} ${l.unit})`); }
+  });
+  const oil = document.getElementById('oil_level');
+  oil.classList.remove('is-ok','is-bad');
+  if(oil.value !== ''){
+    const ok = parseFloat(oil.value) >= 70;
+    oil.classList.add(ok ? 'is-ok' : 'is-bad');
+    if(!ok){ score -= 10; issues.push('Low oil level'); }
+  }
+  document.querySelectorAll('.fault-check').forEach(c => {
+    if(c.checked){ score -= penalties[c.name]; issues.push(c.parentElement.textContent.trim()); }
+  });
+  score = Math.max(0, score);
+  const status = score >= 90 ? 'Normal' : score >= 70 ? 'Warning' : 'Critical';
+  const color = score >= 90 ? '#12b76a' : score >= 70 ? '#f79009' : '#f04438';
+  const ring = document.getElementById('scoreRing');
+  ring.textContent = score + '%';
+  ring.style.background = `conic-gradient(${color} ${score*3.6}deg, #e9eef7 0)`;
+  ring.style.boxShadow = 'inset 0 0 0 14px #fff';
+  ring.style.color = color;
+  const st = document.getElementById('scoreStatus');
+  st.textContent = status; st.style.color = color;
+  document.getElementById('issues').innerHTML = issues.map(i => `<li class="list-group-item px-0"><i class="bi bi-exclamation-circle text-danger me-1"></i>${i}</li>`).join('');
+}
+
+document.getElementById('equip_id').addEventListener('change', loadLimits);
+document.querySelectorAll('.reading, .fault-check').forEach(el => el.addEventListener('input', update));
+loadLimits();
+</script>
+{% endblock %}

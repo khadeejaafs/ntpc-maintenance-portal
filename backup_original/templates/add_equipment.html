@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Add Equipment</title>
+
+<style>
+body{
+margin:0;
+font-family:Arial,sans-serif;
+background:#eef5ff;
+}
+
+.container{
+width:550px;
+margin:50px auto;
+background:#fff;
+padding:30px;
+border-radius:12px;
+box-shadow:0 10px 25px rgba(0,0,0,.15);
+}
+
+h2{
+text-align:center;
+color:#0047ab;
+margin-bottom:25px;
+}
+
+input,select{
+width:100%;
+padding:12px;
+margin:10px 0;
+border:1px solid #ccc;
+border-radius:8px;
+font-size:15px;
+box-sizing:border-box;
+transition:.3s;
+}
+
+input:focus,select:focus{
+border-color:#0d6efd;
+outline:none;
+box-shadow:0 0 8px rgba(13,110,253,.3);
+}
+
+button{
+width:100%;
+padding:13px;
+background:#0d6efd;
+color:#fff;
+border:none;
+border-radius:8px;
+font-size:17px;
+cursor:pointer;
+transition:.3s;
+}
+
+button:hover{
+background:#0047ab;
+}
+
+.success{
+display:none;
+text-align:center;
+color:green;
+font-weight:bold;
+margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>Add Equipment</h2>
+
+<<form action="{{ url_for('add_equipment') }}" method="POST">
+
+    <input type="text" name="equip_code" placeholder="Equipment Code" required>
+
+    <!-- New Field -->
+
+    <input type="text" name="equip_name" placeholder="Equipment Name" required>
+
+    <input type="text" name="equip_type" placeholder="Equipment Type" required>
+
+    <select name="dept_id" required>
+    <option value="">Select Department</option>
+
+    {% for dept in departments %}
+    <option value="{{ dept[0] }}">
+        {{ dept[1] }}
+    </option>
+    {% endfor %}
+
+</select>
+
+    <input type="text" name="location" placeholder="Location" required>
+
+    <input type="text" name="manufacturer" placeholder="Manufacturer" required>
+    <label style="font-weight:bold;color:#0047ab;">Installation Date</label>
+    <input type="date" name="installation_date" placeholder="Installation Date" required>
+
+    <!-- New Field -->
+    <label style="font-weight:bold;color:#0047ab;">Last Inspection Date</label>
+    <input type="date" name="last_inspection_date" required>
+
+    <input type="text" name="qr_code_path" placeholder="QR Code Path" required>
+
+    <select name="status" required>
+        <option value="">Select Status</option>
+        <option value="Active">Active</option>
+        <option value="Inactive">Inactive</option>
+        <option value="Under Maintenance">Under Maintenance</option>
+    </select>
+
+    <button type="submit">Save Equipment</button>
+</form>
+
+<p id="msg" class="success">Equipment Saved Successfully ✔</p>
+</div>
+
+<script>
+const form=document.querySelector("form");
+form.addEventListener("submit",function(e){
+const inputs=document.querySelectorAll("input,select");
+for(let i=0;i<inputs.length;i++){
+
+if(inputs[i].value.trim()==""){
+alert("Please fill all fields.");
+e.preventDefault();
+return;
+}
+}
+
+document.getElementById("msg").style.display="block";
+});
+</script>
+
+</body>
+</html>

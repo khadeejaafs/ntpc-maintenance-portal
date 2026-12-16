@@ -1,0 +1,67 @@
+{% extends "base.html" %}
+{% block title %}My Profile{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card-ntpc">
+      <div class="card-body text-center p-4">
+        <div class="mx-auto mb-3 bg-g-blue text-white rounded-circle d-flex align-items-center justify-content-center" style="width:90px;height:90px;font-size:40px"><i class="bi bi-person-fill"></i></div>
+        <h4 class="mb-0">{{ user.name }}</h4>
+        <p class="text-muted">{{ user.designation or user.role }}</p>
+        <span class="badge text-bg-primary">{{ user.role }}</span>
+        <hr>
+        <dl class="row kv text-start mb-0">
+          <dt class="col-5">Email</dt><dd class="col-7">{{ user.email }}</dd>
+          <dt class="col-5">Department</dt><dd class="col-7">{{ user.dept_name or '-' }}</dd>
+          <dt class="col-5">Status</dt><dd class="col-7">{{ user.status }}</dd>
+          <dt class="col-5">Member since</dt><dd class="col-7">{{ user.created_at|dt }}</dd>
+        </dl>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="row g-3 mb-3">
+      <div class="col-4"><div class="stat-card"><div class="icon bg-g-blue"><i class="bi bi-clipboard-check"></i></div><div><h3>{{ stats.inspections }}</h3><span>Inspections</span></div></div></div>
+      <div class="col-4"><div class="stat-card"><div class="icon bg-g-red"><i class="bi bi-exclamation-triangle"></i></div><div><h3>{{ stats.faults }}</h3><span>Faults reported</span></div></div></div>
+      <div class="col-4"><div class="stat-card"><div class="icon bg-g-green"><i class="bi bi-wrench"></i></div><div><h3>{{ stats.maintenance }}</h3><span>Maintenance jobs</span></div></div></div>
+    </div>
+    <div class="card-ntpc">
+      <div class="card-header"><span><i class="bi bi-key text-primary"></i> Change Password</span></div>
+      <div class="card-body">
+        <form method="post">
+          <div class="mb-3"><label class="form-label">Current password</label>
+            <div class="input-group">
+              <input type="password" name="current_password" id="cur" class="form-control" required autocomplete="current-password">
+              <button type="button" class="btn btn-outline-secondary pw-toggle" data-target="cur"><i class="bi bi-eye"></i></button>
+            </div>
+          </div>
+          <div class="row g-3">
+            <div class="col-md-6"><label class="form-label">New password</label>
+              <div class="input-group">
+                <input type="password" name="new_password" id="pw" class="form-control" minlength="6" required autocomplete="new-password">
+                <button type="button" class="btn btn-outline-secondary pw-toggle" data-target="pw"><i class="bi bi-eye"></i></button>
+              </div>
+              <small id="pwHint" class="text-muted">At least 6 characters</small>
+            </div>
+            <div class="col-md-6"><label class="form-label">Confirm new password</label>
+              <div class="input-group">
+                <input type="password" name="confirm_password" id="pw2" class="form-control" minlength="6" required autocomplete="new-password">
+                <button type="button" class="btn btn-outline-secondary pw-toggle" data-target="pw2"><i class="bi bi-eye"></i></button>
+              </div>
+              <small id="matchHint" class="text-muted">&nbsp;</small>
+            </div>
+          </div>
+          <button class="btn btn-ntpc mt-3" id="submitBtn"><i class="bi bi-save"></i> Update Password</button>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='password.js') }}"></script>
+<script>passwordHelper('pw', 'pw2', 'pwHint', 'matchHint', 'submitBtn');</script>
+{% endblock %}

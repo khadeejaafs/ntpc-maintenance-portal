@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{% block title %}Portal{% endblock %} | NTPC Equipment Portal</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="icon" href="{{ url_for('static', filename='logo.png') }}">
+<style>
+:root{
+  --navy:#071B4D; --navy2:#0C2F7A; --blue:#2d63ff; --blue-soft:#4f7cff;
+  --bg:#eef3fb; --card:#ffffff; --muted:#6b7a99;
+}
+*{font-family:'Poppins',sans-serif;}
+body{background:var(--bg);overflow-x:hidden;color:#1d2b4f;}
+
+/* Sidebar */
+.sidebar{position:fixed;inset:0 auto 0 0;width:260px;
+  background:linear-gradient(180deg,var(--navy),var(--navy2));color:#fff;
+  padding:22px 18px;box-shadow:5px 0 20px rgba(0,0,0,.15);
+  display:flex;flex-direction:column;z-index:1040;transition:transform .3s;}
+.sidebar .logo{display:flex;align-items:center;gap:12px;margin-bottom:28px;text-decoration:none;color:#fff;}
+.sidebar .logo img{width:52px;height:52px;object-fit:contain;background:#fff;border-radius:12px;padding:4px;}
+.sidebar .logo h3{font-size:21px;font-weight:700;margin:0;}
+.sidebar .logo p{margin:0;font-size:11.5px;opacity:.8;}
+.sidebar ul{list-style:none;padding:0;margin:0;flex:1;overflow-y:auto;}
+.sidebar ul li{margin-bottom:6px;}
+.sidebar ul li a{display:flex;align-items:center;gap:12px;padding:11px 15px;color:#fff;
+  text-decoration:none;border-radius:12px;font-size:14.5px;font-weight:500;transition:.25s;}
+.sidebar ul li a:hover{background:rgba(79,124,255,.55);transform:translateX(4px);}
+.sidebar ul li a.active{background:var(--blue-soft);box-shadow:0 6px 16px rgba(45,99,255,.35);}
+.sidebar ul li a i{font-size:18px;}
+.sidebar .badge-count{margin-left:auto;background:#ff4d4f;font-size:11px;border-radius:20px;padding:2px 8px;}
+.user-card{display:flex;align-items:center;gap:12px;background:rgba(255,255,255,.1);
+  border-radius:14px;padding:12px;margin-top:12px;}
+.user-card .avatar{width:40px;height:40px;border-radius:50%;background:var(--blue-soft);
+  display:flex;align-items:center;justify-content:center;font-size:18px;}
+.user-card h6{margin:0;font-size:14px;}
+.user-card small{opacity:.75;font-size:12px;}
+
+/* Main */
+.main{margin-left:260px;min-height:100vh;}
+.topbar{background:#fff;padding:16px 30px;display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 2px 12px rgba(7,27,77,.06);position:sticky;top:0;z-index:1020;}
+.topbar h2{font-size:21px;font-weight:600;margin:0;}
+.topbar p{margin:0;color:var(--muted);font-size:13px;}
+.topbar .menu-btn{display:none;border:0;background:none;font-size:26px;margin-right:10px;}
+.topbar .date-chip{background:var(--bg);border-radius:30px;padding:7px 16px;font-size:13px;color:var(--navy2);}
+.content{padding:26px 30px 40px;}
+
+/* Shared components */
+.card-ntpc{background:var(--card);border:0;border-radius:18px;box-shadow:0 6px 22px rgba(7,27,77,.07);}
+.card-ntpc .card-header{background:none;border-bottom:1px solid #edf1f8;padding:16px 22px;font-weight:600;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;}
+.card-ntpc .card-body{padding:20px 22px;}
+.stat-card{background:#fff;border-radius:18px;padding:20px;box-shadow:0 6px 22px rgba(7,27,77,.07);
+  display:flex;align-items:center;gap:16px;height:100%;text-decoration:none;color:inherit;transition:.25s;}
+a.stat-card:hover{transform:translateY(-4px);box-shadow:0 10px 28px rgba(7,27,77,.12);}
+.stat-card .icon{width:54px;height:54px;border-radius:15px;display:flex;align-items:center;justify-content:center;
+  font-size:24px;color:#fff;flex-shrink:0;}
+.stat-card h3{margin:0;font-size:26px;font-weight:700;}
+.stat-card span{color:var(--muted);font-size:13px;}
+.bg-g-blue{background:linear-gradient(135deg,#2d63ff,#4f7cff);}
+.bg-g-green{background:linear-gradient(135deg,#12b76a,#32d583);}
+.bg-g-red{background:linear-gradient(135deg,#f04438,#fd6f5e);}
+.bg-g-orange{background:linear-gradient(135deg,#f79009,#fdb022);}
+.bg-g-purple{background:linear-gradient(135deg,#7a5af8,#9e77ed);}
+.bg-g-teal{background:linear-gradient(135deg,#0e9384,#2ed3b7);}
+.table-ntpc{margin:0;}
+.table-ntpc thead th{background:#f4f7fd;color:var(--navy2);font-weight:600;font-size:13px;border:0;
+  text-transform:uppercase;letter-spacing:.3px;padding:12px;}
+.table-ntpc td{vertical-align:middle;font-size:14px;padding:12px;border-color:#eef2f8;}
+.table-ntpc tbody tr:hover{background:#f8faff;}
+.btn-ntpc{background:linear-gradient(135deg,var(--navy2),var(--blue));color:#fff;border:0;border-radius:10px;}
+.btn-ntpc:hover{color:#fff;opacity:.92;}
+.form-control,.form-select{border-radius:10px;}
+.form-label{font-weight:500;font-size:14px;}
+.section-title{font-size:15px;font-weight:600;color:var(--navy2);margin-bottom:14px;display:flex;gap:8px;align-items:center;}
+.empty-state{text-align:center;padding:40px 10px;color:var(--muted);}
+.empty-state i{font-size:42px;display:block;margin-bottom:10px;opacity:.6;}
+.health-bar{height:8px;border-radius:10px;background:#e9eef7;overflow:hidden;min-width:80px;}
+.health-bar>div{height:100%;border-radius:10px;}
+.kv dt{font-weight:500;color:var(--muted);font-size:13px;}
+.kv dd{font-weight:500;margin-bottom:12px;}
+.filter-pills .btn{border-radius:30px;font-size:13px;}
+.alert{border-radius:12px;}
+
+/* Mobile */
+.backdrop{display:none;}
+@media (max-width: 992px){
+  .sidebar{transform:translateX(-100%);}
+  .sidebar.open{transform:none;}
+  .main{margin-left:0;}
+  .topbar .menu-btn{display:inline-block;}
+  .topbar .date-chip{display:none;}
+  .backdrop.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:1030;}
+  .content{padding:20px 16px;}
+}
+</style>
+{% block head %}{% endblock %}
+</head>
+<body>
+
+<aside class="sidebar" id="sidebar">
+  <a class="logo" href="{{ url_for('dashboard') }}">
+    <img src="{{ url_for('static', filename='logo.png') }}" alt="NTPC">
+    <div><h3>NTPC</h3><p>Equipment Inspection Portal</p></div>
+  </a>
+  <ul>
+    {% for endpoint, label, icon, roles in nav_items %}
+    <li>
+      <a href="{{ url_for(endpoint) }}" class="{{ 'active' if active_nav == endpoint }}">
+        <i class="bi {{ icon }}"></i>{{ label }}
+        {% if endpoint == 'fault_reports' and open_fault_count %}
+          <span class="badge-count">{{ open_fault_count }}</span>
+        {% endif %}
+        {% if endpoint == 'users' and pending_user_count %}
+          <span class="badge-count" title="Awaiting approval / inactive">{{ pending_user_count }}</span>
+        {% endif %}
+      </a>
+    </li>
+    {% endfor %}
+    <li><a href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right"></i>Logout</a></li>
+  </ul>
+  <a class="user-card text-white text-decoration-none" href="{{ url_for('profile') }}">
+    <div class="avatar"><i class="bi bi-person-fill"></i></div>
+    <div><h6>{{ name }}</h6><small>{{ role }}</small></div>
+  </a>
+</aside>
+<div class="backdrop" id="backdrop" onclick="toggleSidebar()"></div>
+
+<main class="main">
+  <header class="topbar">
+    <div class="d-flex align-items-center">
+      <button class="menu-btn" onclick="toggleSidebar()"><i class="bi bi-list"></i></button>
+      <div>
+        <h2>{% block page_title %}{% endblock %}</h2>
+        <p>{% block page_subtitle %}Equipment Inspection &amp; Predictive Maintenance{% endblock %}</p>
+      </div>
+    </div>
+    <div class="d-flex align-items-center gap-3">
+      {% block actions %}{% endblock %}
+      <span class="date-chip"><i class="bi bi-calendar3 me-1"></i>{{ today.strftime('%a, %d %b %Y') }}</span>
+    </div>
+  </header>
+
+  <section class="content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ 'info' if category == 'message' else category }} alert-dismissible fade show shadow-sm" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    {% endwith %}
+    {% block content %}{% endblock %}
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+function toggleSidebar(){
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('backdrop').classList.toggle('show');
+}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

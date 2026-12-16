@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Equipment List</title>
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:Arial,Helvetica,sans-serif;
+}
+
+body{
+    background:#eef5ff;
+}
+
+.container{
+    width:85%;
+    max-width:1100px;
+    margin:40px auto;
+    background:#fff;
+    border-radius:12px;
+    box-shadow:0 10px 25px rgba(0,0,0,.15);
+    padding:25px;
+}
+
+h2{
+    color:#0047ab;
+    text-align:center;
+    margin-bottom:20px;
+}
+
+.search-bar{
+    display:flex;
+    justify-content:flex-end;
+    margin-bottom:20px;
+}
+
+.search-bar input{
+
+    width:250px;
+    padding:10px;
+    border:1px solid #ccc;
+    border-radius:8px;
+    outline:none;
+}
+
+.table-box{
+    overflow-x:auto;
+}
+
+table{
+
+    width:100%;
+    border-collapse:collapse;
+}
+
+thead{
+
+    background:#0d6efd;
+    color:white;
+}
+
+th{
+
+    padding:12px;
+    font-size:15px;
+}
+
+td{
+
+    padding:10px;
+    text-align:center;
+    font-size:14px;
+    border-bottom:1px solid #ddd;
+}
+
+tbody tr:nth-child(even){
+
+    background:#f7fbff;
+}
+
+tbody tr:hover{
+
+    background:#e8f2ff;
+}
+
+.active{
+
+    color:green;
+    font-weight:bold;
+}
+
+.maintenance{
+
+    color:#ff9800;
+    font-weight:bold;
+}
+
+.inactive{
+
+    color:red;
+    font-weight:bold;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<h2>Equipment Inventory</h2>
+
+<div class="search-bar">
+<input type="text" id="searchInput" placeholder="Search Equipment...">
+</div>
+
+<div class="table-box">
+
+<table id="equipmentTable">
+
+<thead>
+
+<tr>
+
+<th>Equipment ID</th>
+<th>Equipment Code</th>
+<th>Equipment Name</th>
+<th>Type</th>
+<th>Department</th>
+<th>Location</th>
+<th>Status</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+
+{% for equipment in equipments %}
+
+<tr>
+
+<td>{{ equipment[0] }}</td>   <!-- equip_id -->
+<td>{{ equipment[1] }}</td>   <!-- equip_code -->
+<td>{{ equipment[2] }}</td>   <!-- equip_name -->
+<td>{{ equipment[3] }}</td>   <!-- equip_type -->
+<td>{{ equipment[4] }}</td>   <!-- dept_name -->
+<td>{{ equipment[8] }}</td>   <!-- location -->
+
+<td>
+
+{% if equipment[9] == "Active" %}
+<span class="active">Active</span>
+
+{% elif equipment[9] == "Under Maintenance" %}
+<span class="maintenance">Under Maintenance</span>
+
+{% else %}
+<span class="inactive">Inactive</span>
+{% endif %}
+</td>
+
+</tr>
+
+{% endfor %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+<script>
+
+const search=document.getElementById("searchInput");
+
+search.addEventListener("keyup",function(){
+
+let value=this.value.toLowerCase();
+
+let rows=document.querySelectorAll("#equipmentTable tbody tr");
+
+rows.forEach(function(row){
+
+let text=row.textContent.toLowerCase();
+
+row.style.display=text.includes(value) ? "" : "none";
+
+});
+
+});
+
+</script>
+
+</body>
+</html>

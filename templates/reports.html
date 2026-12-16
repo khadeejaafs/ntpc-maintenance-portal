@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, health_bar %}
+{% block title %}Reports & Analytics{% endblock %}
+{% block page_title %}Reports &amp; Analytics{% endblock %}
+{% block page_subtitle %}Plant-wide reliability overview for management{% endblock %}
+{% block head %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>@media print{.sidebar,.topbar .btn{display:none!important}.main{margin:0}}</style>{% endblock %}
+{% block actions %}<button class="btn btn-light btn-sm" onclick="window.print()"><i class="bi bi-printer"></i> Print</button>{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-lg-8"><div class="card-ntpc h-100"><div class="card-header"><span><i class="bi bi-graph-up text-primary"></i> Inspections &amp; Average Health per Month</span></div>
+    <div class="card-body"><canvas id="monthly" height="120"></canvas></div></div></div>
+  <div class="col-lg-4"><div class="card-ntpc h-100"><div class="card-header"><span><i class="bi bi-pie-chart text-primary"></i> Equipment Status</span></div>
+    <div class="card-body" style="height:260px"><canvas id="equipStatus"></canvas></div></div></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-lg-6"><div class="card-ntpc h-100"><div class="card-header"><span><i class="bi bi-bug text-danger"></i> Faults by Type</span></div>
+    <div class="card-body"><canvas id="faultTypes" height="160"></canvas></div></div></div>
+  <div class="col-lg-3"><div class="card-ntpc h-100"><div class="card-header"><span><i class="bi bi-exclamation-diamond text-warning"></i> Fault Severity</span></div>
+    <div class="card-body" style="height:260px"><canvas id="severity"></canvas></div></div></div>
+  <div class="col-lg-3"><div class="card-ntpc h-100"><div class="card-header"><span><i class="bi bi-building text-success"></i> Equipment by Dept.</span></div>
+    <div class="card-body" style="height:260px"><canvas id="dept"></canvas></div></div></div>
+</div>
+<div class="card-ntpc">
+  <div class="card-header"><span><i class="bi bi-exclamation-triangle text-danger"></i> Equipment Needing Attention</span><small class="text-muted">most open faults / lowest health</small></div>
+  <div class="table-responsive">
+    <table class="table table-ntpc">
+      <thead><tr><th>Equipment</th><th>Department</th><th>Open Faults</th><th style="min-width:140px">Latest Health</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for e in worst %}
+        <tr><td><a href="{{ url_for('equipment_detail', id=e.equip_id) }}" class="fw-semibold text-decoration-none">{{ e.equip_name }}</a></td>
+          <td>{{ e.dept_name }}</td><td>{{ e.open_faults }}</td><td>{{ health_bar(e.last_health) }}</td><td>{{ status_badge(e.status) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+const D = {{ data|tojson }};
+const palette = ['#2d63ff','#12b76a','#f79009','#f04438','#7a5af8','#0e9384','#ee46bc','#98a2b3'];
+const labels = r => r.map(x => x.label), vals = r => r.map(x => x.n);
+const pie = (id, rows, colors) => new Chart(document.getElementById(id), {type:'doughnut',
+  data:{labels:labels(rows), datasets:[{data:vals(rows), backgroundColor:colors || palette, borderWidth:0}]},
+  options:{maintainAspectRatio:false, cutout:'60%', plugins:{legend:{position:'bottom', labels:{boxWidth:12}}}}});
+
+new Chart(document.getElementById('monthly'), {
+  data: { labels: labels(D.monthly), datasets: [
+    { type:'bar', label:'Inspections', data: vals(D.monthly), backgroundColor:'rgba(45,99,255,.75)', borderRadius:6, yAxisID:'y' },
+    { type:'line', label:'Avg health %', data: D.monthly.map(m => m.avg_health), borderColor:'#12b76a', tension:.3, yAxisID:'y1' } ] },
+  options: { scales: { y:{beginAtZero:true, ticks:{precision:0}}, y1:{position:'right', min:0, max:100, grid:{drawOnChartArea:false}} } }
+});
+const statusColors = {'Active':'#12b76a','Under Maintenance':'#f79009','Inactive':'#98a2b3'};
+pie('equipStatus', D.equip_status, D.equip_status.map(r => statusColors[r.label]));
+new Chart(document.getElementById('faultTypes'), { type:'bar',
+  data:{labels:labels(D.fault_types), datasets:[{label:'Faults', data:vals(D.fault_types), backgroundColor:'#f04438', borderRadius:6}]},
+  options:{indexAxis:'y', plugins:{legend:{display:false}}, scales:{x:{beginAtZero:true, ticks:{precision:0}}}} });
+const sevColors = {'Low':'#12b76a','Medium':'#f79009','High':'#f04438'};
+pie('severity', D.severity, D.severity.map(r => sevColors[r.label]));
+pie('dept', D.dept);
+</script>
+{% endblock %}

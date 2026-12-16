@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Maintenance History{% endblock %}
+{% block page_title %}Maintenance History{% endblock %}
+{% block page_subtitle %}All repair work logged against fault reports{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  {% for key, label, icon, color, st in [('total','Total Records','bi-journal-text','blue',''),('pending','Pending','bi-hourglass','purple','Pending'),('in_progress','In Progress','bi-gear-wide-connected','orange','In Progress'),('completed','Completed','bi-check2-all','green','Completed')] %}
+  <div class="col-xl-3 col-sm-6">
+    <a class="stat-card" href="{{ url_for('maintenance', status=st) if st else url_for('maintenance') }}">
+      <div class="icon bg-g-{{ color }}"><i class="bi {{ icon }}"></i></div>
+      <div><h3>{{ cards[key] }}</h3><span>{{ label }}</span></div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card-ntpc">
+  <div class="card-header">
+    <span>{% if status %}Showing: {{ status_badge(status) }} <a href="{{ url_for('maintenance') }}" class="small ms-2">clear</a>{% else %}All records{% endif %}</span>
+    <small class="text-muted">{{ records|length }} record(s)</small>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-ntpc">
+      <thead><tr><th>ID</th><th>Date</th><th>Equipment</th><th>Fault</th><th>Engineer</th><th>Repair Action</th><th>Next Due</th><th>Status</th></tr></thead>
+      <tbody>
+      {% for m in records %}
+        <tr>
+          <td>#{{ m.maintenance_id }}</td>
+          <td>{{ m.maintenance_date|dt }}</td>
+          <td><a href="{{ url_for('equipment_detail', id=m.equip_id) }}" class="text-decoration-none fw-semibold">{{ m.equip_name }}</a></td>
+          <td><a href="{{ url_for('view_fault', fault_id=m.fault_id) }}" class="text-decoration-none">#{{ m.fault_id }} {{ m.fault_type }}</a></td>
+          <td>{{ m.engineer }}</td>
+          <td style="max-width:300px">{{ m.repair_action }}{% if m.remarks %}<br><small class="text-muted">{{ m.remarks }}</small>{% endif %}</td>
+          <td>{{ m.next_maintenance_date|dt }}</td>
+          <td>{{ status_badge(m.status) }}</td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8"><div class="empty-state"><i class="bi bi-wrench"></i>No maintenance records yet.<br>
+          <a href="{{ url_for('fault_reports', status='Open') }}" class="btn btn-sm btn-ntpc mt-3">Go to open faults</a></div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

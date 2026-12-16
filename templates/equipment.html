@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, health_bar %}
+{% block title %}Equipment{% endblock %}
+{% block page_title %}Equipment Register{% endblock %}
+{% block page_subtitle %}All plant equipment, live status and latest health score{% endblock %}
+{% block actions %}
+  {% if can('manage_equipment') %}
+  <a href="{{ url_for('deactivate_equipment_page') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-power"></i> Activate / Deactivate</a>
+  <a href="{{ url_for('add_equipment') }}" class="btn btn-ntpc btn-sm"><i class="bi bi-plus-lg"></i> Add Equipment</a>
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  {% for label, icon, color in [('Active','bi-check-circle-fill','green'),('Under Maintenance','bi-wrench','orange'),('Inactive','bi-slash-circle','purple')] %}
+  <div class="col-md-4">
+    <a class="stat-card" href="{{ url_for('equipment', status=label) }}">
+      <div class="icon bg-g-{{ color }}"><i class="bi {{ icon }}"></i></div>
+      <div><h3>{{ summary.get(label, 0) }}</h3><span>{{ label }}</span></div>
+    </a>
+  </div>
+  {% endfor %}
+</div>
+
+<div class="card-ntpc">
+  <div class="card-header flex-wrap">
+    <form class="d-flex gap-2 flex-wrap" method="get">
+      <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" placeholder="Search name, code, location" style="min-width:230px">
+      <select name="status" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="">All statuses</option>
+        {% for s in ['Active','Under Maintenance','Inactive'] %}
+          <option {{ 'selected' if status == s }}>{{ s }}</option>
+        {% endfor %}
+      </select>
+      <button class="btn btn-sm btn-ntpc"><i class="bi bi-search"></i></button>
+      {% if q or status %}<a href="{{ url_for('equipment') }}" class="btn btn-sm btn-light">Clear</a>{% endif %}
+    </form>
+    <small class="text-muted">{{ equipments|length }} item(s)</small>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-ntpc">
+      <thead><tr><th>Code</th><th>Name</th><th>Type</th><th>Department</th><th>Location</th><th>Last Inspected</th><th style="min-width:130px">Health</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {% for e in equipments %}
+        <tr>
+          <td class="fw-semibold">{{ e.equip_code }}</td>
+          <td>
+            <a href="{{ url_for('equipment_detail', id=e.equip_id) }}" class="text-decoration-none fw-semibold">{{ e.equip_name }}</a>
+            {% if e.open_faults %}<span class="badge text-bg-danger ms-1" title="Open faults">{{ e.open_faults }} fault{{ 's' if e.open_faults > 1 }}</span>{% endif %}
+          </td>
+          <td>{{ e.equip_type }}</td><td>{{ e.dept_name }}</td><td>{{ e.location or '-' }}</td>
+          <td>{{ e.last_inspection_date|dt }}</td>
+          <td>{{ health_bar(e.last_health) }}</td>
+          <td>{{ status_badge(e.status) }}</td>
+          <td class="text-end text-nowrap">
+            <a href="{{ url_for('equipment_detail', id=e.equip_id) }}" class="btn btn-sm btn-light" title="View"><i class="bi bi-eye"></i></a>
+            {% if can('inspect') and e.status != 'Inactive' %}
+              <a href="{{ url_for('inspection', equip_id=e.equip_id) }}" class="btn btn-sm btn-light" title="Inspect"><i class="bi bi-clipboard-plus"></i></a>
+            {% endif %}
+            {% if can('manage_equipment') %}
+              <a href="{{ url_for('edit_equipment', id=e.equip_id) }}" class="btn btn-sm btn-light" title="Edit"><i class="bi bi-pencil"></i></a>
+            {% endif %}
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="9"><div class="empty-state"><i class="bi bi-inbox"></i>No equipment found.</div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

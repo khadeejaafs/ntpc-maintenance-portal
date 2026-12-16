@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, severity_badge, health_bar %}
+{% block title %}AI Prediction{% endblock %}
+{% block page_title %}AI Maintenance Prediction{% endblock %}
+{% block page_subtitle %}Random Forest model recommendations for every inspection{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-xl-7">
+    <div class="card-ntpc h-100">
+      <div class="card-header"><span><i class="bi bi-sliders2 text-primary"></i> What-if Predictor</span><small class="text-muted">Try any readings — nothing is saved</small></div>
+      <div class="card-body">
+        <form method="post">
+          <div class="row g-2">
+            {% for key, label, default in [('temperature','Temperature °C',70),('pressure','Pressure bar',8),('vibration','Vibration mm/s',2.5),('current','Current A',30),('voltage','Voltage V',415),('oil_level','Oil Level %',80)] %}
+            <div class="col-md-4 col-6">
+              <label class="form-label small mb-1">{{ label }}</label>
+              <input type="number" step="0.01" name="{{ key }}" class="form-control form-control-sm" value="{{ form.get(key, default) }}">
+            </div>
+            {% endfor %}
+            <div class="col-md-6">
+              <label class="form-label small mb-1">Fault type</label>
+              <select name="fault_type" class="form-select form-select-sm">
+                <option value="">None</option>
+                {% for f in fault_types %}<option {{ 'selected' if form.get('fault_type') == f }}>{{ f }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label class="form-label small mb-1">Severity</label>
+              <select name="severity" class="form-select form-select-sm">
+                {% for s in severities %}<option {{ 'selected' if form.get('severity', 'Medium') == s }}>{{ s }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-12 d-flex flex-wrap gap-3 mt-2">
+              {% for f in flags %}
+              <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="{{ f }}" id="w-{{ f }}" {{ 'checked' if form.get(f) }}>
+                <label class="form-check-label small" for="w-{{ f }}">{{ f.replace('_', ' ').title() }}</label>
+              </div>
+              {% endfor %}
+            </div>
+          </div>
+          <button class="btn btn-ntpc mt-3"><i class="bi bi-cpu"></i> Predict Action</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div class="col-xl-5">
+    {% if whatif %}
+      {% with ai = whatif %}{% include "_ai_card.html" %}{% endwith %}
+    {% else %}
+      <div class="card-ntpc h-100"><div class="card-body empty-state d-flex flex-column justify-content-center">
+        <i class="bi bi-robot"></i>Enter readings and press <b>Predict Action</b> to see what the model recommends.
+      </div></div>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card-ntpc">
+  <div class="card-header"><span><i class="bi bi-list-columns text-primary"></i> Predictions for Recorded Inspections</span><small class="text-muted">latest 50</small></div>
+  <div class="table-responsive">
+    <table class="table table-ntpc">
+      <thead><tr><th>Inspection</th><th>Equipment</th><th style="min-width:130px">Health</th><th>Fault</th><th>Severity</th><th>AI Recommended Action</th><th>Confidence</th><th>Priority</th><th></th></tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>#{{ r.inspection_id }}<br><small class="text-muted">{{ r.inspection_date|dt }}</small></td>
+          <td class="fw-semibold">{{ r.equip_name }}</td>
+          <td>{{ health_bar(r.health_score) }}</td>
+          <td>{{ r.fault_type or 'None' }}</td>
+          <td>{{ severity_badge(r.severity) if r.severity else '-' }}</td>
+          <td class="fw-semibold text-primary"><i class="bi bi-robot"></i> {{ r.ai.action }}</td>
+          <td>{{ r.ai.confidence }}%</td>
+          <td>{{ severity_badge(r.ai.priority) }}</td>
+          <td><a href="{{ url_for('prediction', inspection_id=r.inspection_id) }}" class="btn btn-sm btn-light"><i class="bi bi-eye"></i></a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="9"><div class="empty-state"><i class="bi bi-cpu"></i>No inspections yet — predictions appear after the first inspection.</div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

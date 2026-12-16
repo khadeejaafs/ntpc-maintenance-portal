@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NTPC Equipment Inspection Portal</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+<style>
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins',sans-serif;
+}
+
+body{
+    background:#eef3fb;
+    overflow-x:hidden;
+}
+
+.sidebar{
+    position:fixed;
+    left:0;
+    top:0;
+    width:270px;
+    height:100vh;
+    background:linear-gradient(180deg,#071B4D,#0C2F7A);
+    padding:25px;
+    color:white;
+    box-shadow:5px 0 20px rgba(0,0,0,.15);
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    margin-bottom:45px;
+}
+
+.logo img{
+    width:58px;
+    height:58px;
+    margin-right:12px;
+}
+
+.logo-text h3{
+    font-size:22px;
+    font-weight:700;
+    margin:0;
+}
+
+.logo-text p{
+    font-size:13px;
+    opacity:.8;
+    margin:0;
+}
+
+.sidebar ul{
+    list-style:none;
+    padding-left:0;
+}
+
+.sidebar ul li{
+    margin-bottom:10px;
+}
+
+.sidebar ul li a{
+    display:flex;
+    align-items:center;
+    text-decoration:none;
+    color:white;
+    padding:14px 18px;
+    border-radius:15px;
+    transition:.3s;
+    font-size:15px;
+    font-weight:500;
+}
+
+.sidebar ul li a:hover{
+    background:#2d63ff;
+    transform:translateX(5px);
+}
+
+.sidebar ul li a.active{
+    background:#4f7cff;
+}
+
+.sidebar ul li a i{
+    font-size:20px;
+    margin-right:14px;
+}
+
+.user-card{
+    position:absolute;
+    bottom:25px;
+    left:20px;
+    right:20px;
+    background:rgba(255,255,255,.12);
+    backdrop-filter:blur(10px);
+    padding:15px;
+    border-radius:16px;
+    display:flex;
+    align-items:center;
+}
+
+.user-profile{
+    width:50px;
+    height:50px;
+    background:white;
+    border-radius:50%;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    margin-right:12px;
+}
+
+.user-profile i{
+    font-size:24px;
+    color:#0C2F7A;
+}
+
+.user-info h5{
+    margin:0;
+    font-size:16px;
+}
+
+.user-info small{
+    opacity:.8;
+}
+
+.main{
+    margin-left:270px;
+    min-height:100vh;
+}
+
+.content{
+    padding:35px;
+}
+
+.form-control[readonly]{
+    background:#f8f9fa;
+    font-weight:600;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="sidebar">
+
+<div class="logo">
+
+<img src="{{ url_for('static', filename='uploads/logo.png') }}">
+
+<div class="logo-text">
+
+<h3>NTPC</h3>
+
+<p>Equipment Inspection Portal</p>
+
+</div>
+
+</div>
+
+<ul>
+
+<li><a href="/dashboard"><i class="bi bi-speedometer2"></i>Dashboard</a></li>
+
+<li><a href="/inspection"><i class="bi bi-clipboard-check"></i>Inspection Form</a></li>
+
+<li><a href="/equipment"><i class="bi bi-tools"></i>Equipment</a></li>
+
+<li>
+<a href="/fault_reports" class="active">
+<i class="bi bi-exclamation-triangle"></i>
+Fault Reports
+</a>
+</li>
+
+<li><a href="/maintenance"><i class="bi bi-calendar-check"></i>Maintenance History</a></li>
+
+<li><a href="/prediction"><i class="bi bi-graph-up-arrow"></i>Maintenance Prediction</a></li>
+
+<li><a href="/logout"><i class="bi bi-box-arrow-right"></i>Logout</a></li>
+
+</ul>
+
+<div class="user-card">
+
+<div class="user-profile">
+
+<i class="bi bi-person-fill"></i>
+
+</div>
+
+<div class="user-info">
+
+<h5>Inspection Officer</h5>
+
+<small>NTPC Bongaigaon</small>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="main">
+
+<div class="content">
+
+<div class="container-fluid">
+
+<div class="card shadow-lg border-0 rounded-4">
+
+<div class="card-header bg-danger text-white py-3">
+
+<h3 class="mb-0">
+
+<i class="bi bi-exclamation-triangle-fill"></i>
+
+Fault Report Details
+
+</h3>
+
+</div>
+
+<div class="card-body p-4">
+
+<div>
+
+<h5 class="text-danger mb-4">
+
+<i class="bi bi-info-circle-fill"></i>
+
+Fault Information
+
+</h5>
+
+<div class="row">
+
+<div class="col-md-3 mb-3">
+
+<label class="form-label">
+
+Fault ID
+
+</label>
+
+<input
+type="text"
+class="form-control"
+value="{{ fault.fault_id }}"
+readonly>
+
+</div>
+
+<div class="col-md-3 mb-3">
+
+<label class="form-label">
+
+Inspection ID
+
+</label>
+
+<input
+type="text"
+class="form-control"
+value="{{ fault.inspection_id }}"
+readonly>
+
+</div>
+
+<div class="col-md-3 mb-3">
+
+<label class="form-label">
+
+Equipment Name
+
+</label>
+
+<input
+type="text"
+class="form-control"
+value="{{ fault.equip_name }}"
+readonly>
+
+</div>
+
+<div class="col-md-3 mb-3">
+
+<label class="form-label">
+
+Fault Type
+
+</label>
+
+<input
+type="text"
+class="form-control"
+value="{{ fault.fault_type }}"
+readonly>
+
+</div>
+
+</div>
+<!-- ===========================
+     Fault Details
+=========================== -->
+
+<hr>
+
+<h5 class="text-danger mb-4">
+
+    <i class="bi bi-tools"></i>
+
+    Fault Details
+
+</h5>
+
+<div class="row">
+
+    <!-- Severity -->
+
+    <div class="col-md-4 mb-3">
+
+        <label class="form-label">
+
+            Severity
+
+        </label>
+
+        <input
+            type="text"
+            class="form-control"
+            value="{{ fault.severity }}"
+            readonly>
+
+    </div>
+
+    <!-- Status -->
+
+    <div class="col-md-4 mb-3">
+
+        <label class="form-label">
+
+            Status
+
+        </label>
+
+        <select
+            class="form-select"
+            name="status">
+
+            <option value="Pending"
+            {% if fault.status=="Pending" %}selected{% endif %}>
+            Pending
+            </option>
+
+            <option value="In Progress"
+            {% if fault.status=="In Progress" %}selected{% endif %}>
+            In Progress
+            </option>
+
+            <option value="Completed"
+            {% if fault.status=="Completed" %}selected{% endif %}>
+            Completed
+            </option>
+
+        </select>
+
+    </div>
+
+    <!-- Reported At -->
+
+    <div class="col-md-4 mb-3">
+
+        <label class="form-label">
+
+            Reported At
+
+        </label>
+
+        <input
+            type="text"
+            class="form-control"
+            value="{{ fault.reported_at }}"
+            readonly>
+
+    </div>
+
+</div>
+
+<hr>
+
+<div class="alert alert-info">
+
+    <i class="bi bi-info-circle-fill"></i>
+
+    <strong>Note:</strong>
+
+    Fault ID, Inspection ID, Equipment ID,
+    Fault Type, Severity and Reported Time
+    are generated automatically by the system.
+    Only the <strong>Status</strong> can be updated
+    by the maintenance engineer.
+
+</div>
+
+<div class="row mt-4">
+
+    <div class="col-md-6">
+
+        <a href="{{ url_for('update_maintenance', fault_id=fault.fault_id) }}"
+   class="btn btn-success btn-lg w-100">
+
+    <i class="bi bi-tools"></i>
+
+    Start Maintenance
+
+</a>
+
+    </div>
+
+    <div class="col-md-6">
+
+        <a href="{{ url_for('fault_reports') }}"
+           class="btn btn-secondary btn-lg w-100">
+
+            <i class="bi bi-arrow-left-circle"></i>
+
+            Back
+
+        </a>
+
+    </div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</body>
+
+</html>

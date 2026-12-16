@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>NTPC Equipment Inspection Portal</title>
+
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet"
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+    <!-- Google Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+
+background:#eef3fb;
+overflow-x:hidden;
+
+}
+
+/* ==========================
+      Sidebar
+========================== */
+
+.sidebar{
+
+position:fixed;
+left:0;
+top:0;
+
+width:270px;
+height:100vh;
+
+background:linear-gradient(180deg,#071B4D,#0C2F7A);
+
+padding:25px;
+
+color:white;
+
+box-shadow:5px 0 20px rgba(0,0,0,.15);
+
+}
+
+/* Logo */
+
+.logo{
+
+display:flex;
+align-items:center;
+
+margin-bottom:45px;
+
+}
+
+.logo img{
+
+width:58px;
+height:58px;
+
+margin-right:12px;
+
+}
+
+.logo-text h3{
+
+font-size:22px;
+
+font-weight:700;
+
+margin:0;
+
+}
+
+.logo-text p{
+
+font-size:13px;
+
+opacity:.8;
+
+margin:0;
+
+}
+
+/* Menu */
+
+.sidebar ul{
+
+list-style:none;
+
+padding-left:0;
+
+}
+
+.sidebar ul li{
+
+margin-bottom:10px;
+
+}
+
+.sidebar ul li a{
+
+display:flex;
+
+align-items:center;
+
+text-decoration:none;
+
+color:white;
+
+padding:14px 18px;
+
+border-radius:15px;
+
+transition:.3s;
+
+font-size:15px;
+
+font-weight:500;
+
+}
+
+.sidebar ul li a:hover{
+
+background:#2d63ff;
+
+transform:translateX(5px);
+
+}
+
+.sidebar ul li a.active{
+
+background:#4f7cff;
+
+}
+
+.sidebar ul li a i{
+
+font-size:20px;
+
+margin-right:14px;
+
+}
+
+/* ==========================
+     User Card
+========================== */
+
+.user-card{
+
+position:absolute;
+
+bottom:25px;
+
+left:20px;
+
+right:20px;
+
+background:rgba(255,255,255,.12);
+
+backdrop-filter:blur(10px);
+
+padding:15px;
+
+border-radius:16px;
+
+display:flex;
+
+align-items:center;
+
+}
+
+.user-profile{
+
+width:50px;
+
+height:50px;
+
+background:white;
+
+border-radius:50%;
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+margin-right:12px;
+
+}
+
+.user-profile i{
+
+font-size:24px;
+
+color:#0C2F7A;
+
+}
+
+.user-info h5{
+
+margin:0;
+
+font-size:16px;
+
+}
+
+.user-info small{
+
+opacity:.8;
+
+}
+
+/* ==========================
+      Main Content
+========================== */
+
+.main{
+
+margin-left:270px;
+
+min-height:100vh;
+
+}
+
+/* ==========================
+      Top Header
+========================== */
+
+.topbar{
+
+background:white;
+
+padding:20px 35px;
+
+display:flex;
+
+justify-content:space-between;
+
+align-items:center;
+
+box-shadow:0 3px 15px rgba(0,0,0,.05);
+
+position:sticky;
+
+top:0;
+
+z-index:999;
+
+}
+
+.heading h2{
+
+font-size:28px;
+
+font-weight:700;
+
+margin-bottom:5px;
+
+color:#071B4D;
+
+}
+
+.heading p{
+
+color:#666;
+
+font-size:15px;
+
+margin:0;
+
+}
+.search-box{
+
+position:relative;
+
+width:420px;
+
+}
+
+.search-box input{
+
+width:100%;
+
+padding:12px 20px 12px 48px;
+
+border-radius:30px;
+
+border:1px solid #dcdcdc;
+
+outline:none;
+
+font-size:15px;
+
+transition:.3s;
+
+}
+
+.search-box input:focus{
+
+border-color:#2d63ff;
+
+box-shadow:0 0 8px rgba(45,99,255,.2);
+
+}
+
+.search-box i{
+
+position:absolute;
+
+left:18px;
+
+top:13px;
+
+font-size:18px;
+
+color:#777;
+
+}
+
+.header-icons{
+
+display:flex;
+
+align-items:center;
+
+gap:20px;
+
+}
+
+.icon-circle{
+
+width:45px;
+
+height:45px;
+
+background:#f2f6ff;
+
+border-radius:50%;
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+cursor:pointer;
+
+transition:.3s;
+
+}
+
+.icon-circle:hover{
+
+background:#2d63ff;
+
+color:white;
+
+}
+
+.profile{
+
+display:flex;
+
+align-items:center;
+
+gap:12px;
+
+cursor:pointer;
+
+}
+
+.profile img{
+
+width:45px;
+
+height:45px;
+
+border-radius:50%;
+
+object-fit:cover;
+
+}
+
+.profile h6{
+
+margin:0;
+
+font-weight:600;
+
+color:#071B4D;
+
+}
+
+.profile small{
+
+color:#777;
+
+}
+
+/* Dashboard Content */
+
+.content{
+
+padding:35px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<!-- Sidebar -->
+
+<div class="sidebar">
+
+<div class="logo">
+
+<img src="{{ url_for('static', filename='uploads/logo.png') }}" alt="NTPC Logo">
+
+<div class="logo-text">
+
+<h3>NTPC</h3>
+
+<p>Equipment Inspection Portal</p>
+
+</div>
+
+</div>
+
+<ul>
+
+<li><a href="/dashboard" class="active"><i class="bi bi-speedometer2"></i>Dashboard</a></li>
+
+<li><a href="/inspection"><i class="bi bi-clipboard-check"></i>Inspection Form</a></li>
+
+<li><a href="/equipment">
+    <i class="bi bi-tools"></i>Equipment
+</a></li>
+<li><a href="/fault_reports"><i class="bi bi-exclamation-triangle"></i>Fault Reports</a></li>
+
+<li><a href="/maintenance" class="active"><i class="bi bi-calendar-check"></i>Maintenance History</a></li>
+
+<li><a href="/maintenance_prediction"><i class="bi bi-graph-up-arrow"></i>Maintenance Prediction</a></li>
+
+<li><a href="/reports"><i class="bi bi-bar-chart-line"></i>Reports</a></li>
+
+<li><a href="/profile"><i class="bi bi-person-circle"></i>Profile</a></li>
+
+<li><a href="{{ url_for('logout') }}"><i class="bi bi-box-arrow-right"></i>Logout</a></li>
+
+
+</ul>
+
+<div class="user-card">
+
+<div class="user-profile">
+
+<i class="bi bi-person-fill"></i>
+
+</div>
+
+<div class="user-info">
+
+<h5>Inspection Officer</h5>
+
+<small>NTPC Bongaigaon</small>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- Main -->
+
+<div class="main">
+
+<div class="topbar">
+
+<div class="heading">
+
+<h2>Welcome Back 👋</h2>
+
+<p>AI-Powered Equipment Inspection & Predictive Maintenance Portal</p>
+
+</div>
+
+<div class="header-icons">
+
+<div class="search-box">
+
+<i class="bi bi-search"></i>
+
+<input
+type="text"
+placeholder="Search Equipment, Reports...">
+
+</div>
+
+<div class="icon-circle">
+
+<i class="bi bi-bell-fill"></i>
+
+</div>
+
+<div class="profile">
+
+<div class="icon-circle">
+
+<i class="bi bi-person-fill"></i>
+
+</div>
+
+<div>
+
+<h6>{{ name }}</h6>
+
+<small>{{ role }}</small>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<div class="content">
+
+<div class="content">
+
+<div class="container-fluid">
+
+<!--==========================
+ Header Card
+===========================-->
+
+<div class="card border-0 shadow-lg rounded-4 mb-4 overflow-hidden">
+
+    <div class="card-body text-white p-4"
+    style="background:linear-gradient(135deg,#003E91,#0D6EFD);">
+
+        <div class="row align-items-center">
+
+            <div class="col-md-8">
+
+                <h2 class="fw-bold mb-2">
+
+                    <i class="bi bi-calendar2-check-fill"></i>
+
+                    Maintenance History
+
+                </h2>
+
+                <p class="mb-0 opacity-75">
+
+                    View, monitor and manage all equipment maintenance
+                    records in one place.
+
+                </p>
+
+            </div>
+
+            <div class="col-md-4 text-end">
+
+                <i class="bi bi-tools"
+                style="font-size:70px;opacity:.25;"></i>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<!--==========================
+ Search Card
+===========================-->
+
+<div class="card border-0 shadow rounded-4 mb-4">
+
+<div class="card-body">
+
+<div class="row g-3">
+
+<div class="col-lg-4">
+
+<label class="fw-semibold mb-2">
+
+<i class="bi bi-search"></i>
+
+Search Maintenance ID
+
+</label>
+
+<input
+type="text"
+class="form-control"
+name="maintenance_id"
+placeholder="Enter Maintenance ID">
+
+</div>
+
+
+
+<div class="col-lg-3">
+
+<label class="fw-semibold mb-2">
+
+<i class="bi bi-calendar-event"></i>
+
+Maintenance Date
+
+</label>
+
+<input
+type="date"
+class="form-control"
+name="maintenance_date">
+
+</div>
+
+
+
+<div class="col-lg-3">
+
+<label class="fw-semibold mb-2">
+
+<i class="bi bi-funnel-fill"></i>
+
+Status
+
+</label>
+
+<select
+class="form-select"
+name="status">
+
+<option>All</option>
+
+<option>Pending</option>
+
+<option>In Progress</option>
+
+<option>Completed</option>
+
+</select>
+
+</div>
+
+
+
+<div class="col-lg-2 d-grid">
+
+<label>&nbsp;</label>
+
+<button class="btn btn-primary">
+
+<i class="bi bi-search"></i>
+
+Search
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!--==========================
+ Dashboard Cards
+===========================-->
+
+<div class="row mb-4">
+
+
+
+<div class="col-xl-3 col-md-6 mb-3">
+
+<div class="card border-0 shadow rounded-4 h-100">
+
+<div class="card-body">
+
+<div class="d-flex justify-content-between align-items-center">
+
+<div>
+
+<h6 class="text-muted">
+
+Total Records
+
+</h6>
+
+<h2 class="fw-bold">
+
+{{ total_records }}
+
+</h2>
+
+</div>
+
+<div class="rounded-circle bg-primary bg-opacity-10 p-3">
+
+<i class="bi bi-folder2-open text-primary fs-2"></i>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<div class="col-xl-3 col-md-6 mb-3">
+
+<div class="card border-0 shadow rounded-4 h-100">
+
+<div class="card-body">
+
+<div class="d-flex justify-content-between align-items-center">
+
+<div>
+
+<h6 class="text-muted">
+
+Pending
+
+</h6>
+
+<h2 class="fw-bold text-danger">
+
+{{ pending }}
+
+</h2>
+
+</div>
+
+<div class="rounded-circle bg-danger bg-opacity-10 p-3">
+
+<i class="bi bi-hourglass-split text-danger fs-2"></i>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<div class="col-xl-3 col-md-6 mb-3">
+
+<div class="card border-0 shadow rounded-4 h-100">
+
+<div class="card-body">
+
+<div class="d-flex justify-content-between align-items-center">
+
+<div>
+
+<h6 class="text-muted">
+
+In Progress
+
+</h6>
+
+<h2 class="fw-bold text-warning">
+
+{{ in_progress }}
+
+</h2>
+
+</div>
+
+<div class="rounded-circle bg-warning bg-opacity-10 p-3">
+
+<i class="bi bi-tools text-warning fs-2"></i>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<div class="col-xl-3 col-md-6 mb-3">
+
+<div class="card border-0 shadow rounded-4 h-100">
+
+<div class="card-body">
+
+<div class="d-flex justify-content-between align-items-center">
+
+<div>
+
+<h6 class="text-muted">
+
+Completed
+
+</h6>
+
+<h2 class="fw-bold text-success">
+
+{{ completed }}
+
+</h2>
+
+</div>
+
+<div class="rounded-circle bg-success bg-opacity-10 p-3">
+
+<i class="bi bi-check-circle-fill text-success fs-2"></i>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!--==========================
+ Maintenance Records
+===========================-->
+
+<div class="card border-0 shadow-lg rounded-4">
+
+<div class="card-header bg-white border-0 py-4">
+
+<div class="d-flex justify-content-between align-items-center">
+
+<div>
+
+<h4 class="fw-bold text-primary mb-1">
+
+<i class="bi bi-clock-history"></i>
+
+Maintenance Records
+
+</h4>
+
+<p class="text-muted mb-0">
+
+Showing all maintenance activities
+
+</p>
+
+</div>
+
+<div>
+
+<button class="btn btn-outline-primary">
+
+<i class="bi bi-file-earmark-arrow-down"></i>
+
+Export
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<div class="card-body">
+
+<div class="table-responsive">
+
+<table class="table align-middle table-hover">
+
+<thead>
+
+<tr>
+
+<th>Maintenance ID</th>
+
+<th>Fault ID</th>
+
+<th>User ID</th>
+
+<th>Maintenance Date</th>
+
+<th>Action Taken</th>
+
+<th>Next Maintenance</th>
+
+<th>Status</th>
+
+<th>Action</th>
+
+</tr>
+
+</thead>
+
+<tbody>
+    {% if maintenance_records %}
+
+{% for record in maintenance_records %}
+
+<tr>
+
+<td>
+
+<span class="fw-bold text-primary">
+
+{{ record.maintenance_id }}
+
+</span>
+
+</td>
+
+<td>
+
+<span class="badge bg-light text-dark border">
+
+{{ record.fault_id }}
+
+</span>
+
+</td>
+
+<td>
+
+<div class="d-flex align-items-center">
+
+<div class="rounded-circle bg-primary text-white d-flex justify-content-center align-items-center"
+
+style="width:38px;height:38px;">
+
+<i class="bi bi-person-fill"></i>
+
+</div>
+
+<div class="ms-2">
+
+<div class="fw-semibold">
+
+{{ record.user_id }}
+
+</div>
+
+<small class="text-muted">
+
+Maintenance Engineer
+
+</small>
+
+</div>
+
+</div>
+
+</td>
+
+<td>
+
+<i class="bi bi-calendar-check text-primary"></i>
+
+{{ record.maintenance_date }}
+
+</td>
+
+<td>
+
+<div class="action-box">
+
+{{ record.action_taken }}
+
+</div>
+
+</td>
+
+<td>
+
+<i class="bi bi-calendar-event text-success"></i>
+
+{{ record.next_maintenance_date }}
+
+</td>
+
+<td>
+
+{% if record.status=="Completed" %}
+
+<span class="badge rounded-pill bg-success px-3 py-2">
+
+<i class="bi bi-check-circle-fill"></i>
+
+Completed
+
+</span>
+
+{% elif record.status=="In Progress" %}
+
+<span class="badge rounded-pill bg-warning text-dark px-3 py-2">
+
+<i class="bi bi-tools"></i>
+
+In Progress
+
+</span>
+
+{% else %}
+
+<span class="badge rounded-pill bg-danger px-3 py-2">
+
+<i class="bi bi-hourglass-split"></i>
+
+Pending
+
+</span>
+
+{% endif %}
+
+</td>
+
+<td>
+
+<button
+
+class="btn btn-outline-primary btn-sm rounded-pill">
+
+<i class="bi bi-eye-fill"></i>
+
+View
+
+</button>
+
+</td>
+
+</tr>
+
+{% endfor %}
+
+{% else %}
+
+<tr>
+
+<td colspan="8">
+
+<div class="text-center py-5">
+
+<div class="display-1 text-primary mb-3">
+
+<i class="bi bi-folder2-open"></i>
+
+</div>
+
+<h4 class="fw-bold">
+
+No Maintenance Records Found
+
+</h4>
+
+<p class="text-muted">
+
+No maintenance history has been added yet.
+
+</p>
+
+<a
+
+href="/fault_reports"
+
+class="btn btn-primary rounded-pill px-4">
+
+<i class="bi bi-plus-circle"></i>
+
+Add Maintenance
+
+</a>
+
+</div>
+
+</td>
+
+</tr>
+
+{% endif %}
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+<style>
+
+/*==========================
+ Summary Cards
+==========================*/
+
+.card{
+
+border-radius:20px;
+
+transition:.35s ease;
+
+}
+
+.card:hover{
+
+transform:translateY(-6px);
+
+box-shadow:0 18px 40px rgba(0,0,0,.12);
+
+}
+
+/*==========================
+ Table
+==========================*/
+
+.table{
+
+border-collapse:separate;
+
+border-spacing:0 12px;
+
+}
+
+.table thead tr{
+
+background:#003E91;
+
+color:white;
+
+}
+
+.table thead th{
+
+padding:18px;
+
+border:none;
+
+font-size:15px;
+
+}
+
+.table tbody tr{
+
+background:white;
+
+box-shadow:0 5px 18px rgba(0,0,0,.05);
+
+transition:.3s;
+
+}
+
+.table tbody tr:hover{
+
+transform:scale(1.01);
+
+box-shadow:0 10px 28px rgba(13,110,253,.15);
+
+}
+
+.table td{
+
+padding:18px;
+
+vertical-align:middle;
+
+border-top:none;
+
+border-bottom:none;
+
+}
+
+/* Rounded Table */
+
+.table tbody tr td:first-child{
+
+border-radius:15px 0 0 15px;
+
+}
+
+.table tbody tr td:last-child{
+
+border-radius:0 15px 15px 0;
+
+}
+
+/*==========================
+ Action Box
+==========================*/
+
+.action-box{
+
+max-width:250px;
+
+white-space:nowrap;
+
+overflow:hidden;
+
+text-overflow:ellipsis;
+
+font-weight:500;
+
+}
+
+/*==========================
+ Search
+==========================*/
+
+.form-control,
+
+.form-select{
+
+border-radius:12px;
+
+padding:12px;
+
+border:1px solid #d9e4f2;
+
+}
+
+.form-control:focus,
+
+.form-select:focus{
+
+border-color:#0d6efd;
+
+box-shadow:0 0 10px rgba(13,110,253,.18);
+
+}
+
+/*==========================
+ Buttons
+==========================*/
+
+.btn-primary{
+
+background:#003E91;
+
+border:none;
+
+border-radius:12px;
+
+}
+
+.btn-primary:hover{
+
+background:#0057D8;
+
+}
+
+.btn-outline-primary{
+
+border-radius:30px;
+
+}
+
+/*==========================
+ Status Badge
+==========================*/
+
+.badge{
+
+font-size:13px;
+
+letter-spacing:.3px;
+
+}
+
+/*==========================
+ Responsive
+==========================*/
+
+@media(max-width:768px){
+
+.table{
+
+font-size:13px;
+
+}
+
+.action-box{
+
+max-width:150px;
+
+}
+
+}
+
+</style>
+
+</body>
+
+</html>

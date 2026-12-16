@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}User Accounts{% endblock %}
+{% block page_title %}User Accounts{% endblock %}
+{% block page_subtitle %}Approve new sign-ups, change roles, or deactivate accounts{% endblock %}
+
+{% block content %}
+{% set pending = users|selectattr('status', 'equalto', 'Inactive')|list %}
+{% if pending %}
+<div class="alert alert-warning"><i class="bi bi-person-exclamation"></i> {{ pending|length }} account(s) waiting for approval or currently inactive.</div>
+{% endif %}
+<div class="card-ntpc">
+  <div class="table-responsive">
+    <table class="table table-ntpc">
+      <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Role</th><th>Joined</th><th>Status</th><th class="text-end">Actions</th></tr></thead>
+      <tbody>
+      {% for u in users %}
+        <tr>
+          <td><span class="fw-semibold">{{ u.name }}</span>{% if u.designation %}<br><small class="text-muted">{{ u.designation }}</small>{% endif %}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.dept_name or '-' }}</td>
+          <td>
+            <form method="post" action="{{ url_for('update_user', uid=u.user_id) }}">
+              <select name="role" class="form-select form-select-sm" onchange="this.form.submit()" {{ 'disabled' if u.user_id == session.user_id }}>
+                {% for r in roles %}<option {{ 'selected' if u.role == r }}>{{ r }}</option>{% endfor %}
+              </select>
+            </form>
+          </td>
+          <td>{{ u.created_at|dt }}</td>
+          <td>{{ status_badge(u.status) }}</td>
+          <td class="text-end">
+            {% if u.user_id == session.user_id %}
+              <span class="text-muted small">You</span>
+            {% elif u.status == 'Inactive' %}
+              <form method="post" action="{{ url_for('update_user', uid=u.user_id) }}" class="d-inline">
+                <input type="hidden" name="status" value="Active">
+                <button class="btn btn-sm btn-success"><i class="bi bi-check-lg"></i> Approve</button>
+              </form>
+            {% else %}
+              <form method="post" action="{{ url_for('update_user', uid=u.user_id) }}" class="d-inline"
+                    onsubmit="return confirm('Deactivate {{ u.name }}? They will not be able to log in.')">
+                <input type="hidden" name="status" value="Inactive">
+                <button class="btn btn-sm btn-outline-danger"><i class="bi bi-slash-circle"></i> Deactivate</button>
+              </form>
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

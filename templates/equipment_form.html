@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if eq else 'Add' }} Equipment{% endblock %}
+{% block page_title %}{{ 'Edit Equipment' if eq else 'Add New Equipment' }}{% endblock %}
+{% block page_subtitle %}{{ eq.equip_code ~ ' · ' ~ eq.equip_name if eq else 'Register a new asset in the plant equipment register' }}{% endblock %}
+{% block actions %}<a href="{{ url_for('equipment_detail', id=eq.equip_id) if eq else url_for('equipment') }}" class="btn btn-light btn-sm"><i class="bi bi-arrow-left"></i> Back</a>{% endblock %}
+
+{% block content %}
+<div class="card-ntpc" style="max-width:900px">
+  <div class="card-body p-4">
+    <form method="post">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label">Equipment Code *</label>
+          <input name="equip_code" class="form-control" required value="{{ eq.equip_code if eq }}" placeholder="e.g. NTPCBFP02">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Equipment Name *</label>
+          <input name="equip_name" class="form-control" required value="{{ eq.equip_name if eq }}" placeholder="e.g. Boiler Feed Pump">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Equipment Type *</label>
+          <input name="equip_type" class="form-control" required list="types" value="{{ eq.equip_type if eq }}">
+          <datalist id="types"><option>Pump</option><option>Motor</option><option>Turbine</option><option>Compressor</option><option>Feeder</option><option>Fan</option><option>Transformer</option></datalist>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Department *</label>
+          <select name="dept_id" class="form-select" required>
+            <option value="">Select department</option>
+            {% for d in departments %}
+              <option value="{{ d.dept_id }}" {{ 'selected' if eq and eq.dept_id == d.dept_id }}>{{ d.dept_name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Manufacturer</label>
+          <input name="manufacturer" class="form-control" value="{{ eq.manufacturer or '' if eq }}" placeholder="e.g. BHEL">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label">Location</label>
+          <input name="location" class="form-control" value="{{ eq.location or '' if eq }}" placeholder="e.g. Unit 1, Boiler House">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Installation Date</label>
+          <input type="date" name="installation_date" class="form-control" value="{{ eq.installation_date if eq and eq.installation_date }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Last Inspection Date</label>
+          <input type="date" name="last_inspection_date" class="form-control" value="{{ eq.last_inspection_date if eq and eq.last_inspection_date }}">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Status</label>
+          <select name="status" class="form-select">
+            {% for s in ['Active','Under Maintenance','Inactive'] %}
+              <option {{ 'selected' if eq and eq.status == s }}>{{ s }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="col-12">
+          <label class="form-label">QR Code Path <small class="text-muted">(optional)</small></label>
+          <input name="qr_code_path" class="form-control" value="{{ eq.qr_code_path or '' if eq }}">
+        </div>
+      </div>
+      {% if not eq %}
+        <div class="alert alert-info mt-4 mb-0 small"><i class="bi bi-info-circle"></i> Default operating limits (temperature, pressure, vibration, current, voltage) will be created automatically. You can fine-tune them on the equipment page.</div>
+      {% endif %}
+      <div class="mt-4 d-flex gap-2">
+        <button class="btn btn-ntpc px-4"><i class="bi bi-save"></i> {{ 'Save Changes' if eq else 'Add Equipment' }}</button>
+        <a href="{{ url_for('equipment') }}" class="btn btn-light">Cancel</a>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}

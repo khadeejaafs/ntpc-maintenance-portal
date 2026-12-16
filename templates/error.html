@@ -1,0 +1,10 @@
+{% extends "base.html" if session.user_id else "error_plain.html" %}
+{% block title %}Error {{ code }}{% endblock %}
+{% block page_title %}Error {{ code }}{% endblock %}
+{% block content %}
+<div class="card-ntpc"><div class="card-body empty-state">
+  <i class="bi bi-signpost-split"></i>
+  <h4>{{ message }}</h4>
+  <a href="{{ url_for('dashboard') }}" class="btn btn-ntpc mt-3">Back to Dashboard</a>
+</div></div>
+{% endblock %}

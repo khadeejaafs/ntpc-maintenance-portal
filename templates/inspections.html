@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% from "_macros.html" import status_badge, health_bar %}
+{% block title %}Inspection History{% endblock %}
+{% block page_title %}Inspection History{% endblock %}
+{% block page_subtitle %}Every recorded inspection with its health score{% endblock %}
+{% block actions %}{% if can('inspect') %}<a href="{{ url_for('inspection') }}" class="btn btn-ntpc btn-sm"><i class="bi bi-clipboard-plus"></i> New Inspection</a>{% endif %}{% endblock %}
+
+{% block content %}
+<div class="card-ntpc">
+  <div class="card-header">
+    <div class="filter-pills d-flex gap-2 flex-wrap">
+      {% for s in ['', 'Normal', 'Warning', 'Critical'] %}
+        <a href="{{ url_for('inspections', status=s) if s else url_for('inspections') }}" class="btn btn-sm {{ 'btn-ntpc' if status == s else 'btn-light' }}">{{ s or 'All' }}</a>
+      {% endfor %}
+    </div>
+    <small class="text-muted">{{ inspections|length }} record(s)</small>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-ntpc">
+      <thead><tr><th>ID</th><th>Date / Time</th><th>Equipment</th><th>Inspector</th><th style="min-width:140px">Health</th><th>Status</th><th>Fault</th><th class="text-end">AI Analysis</th></tr></thead>
+      <tbody>
+      {% for i in inspections %}
+        <tr>
+          <td>#{{ i.inspection_id }}</td>
+          <td>{{ i.inspection_date|dt }} <small class="text-muted">{{ i.inspection_time }}</small></td>
+          <td><span class="fw-semibold">{{ i.equip_name }}</span><br><small class="text-muted">{{ i.equip_code }}</small></td>
+          <td>{{ i.inspector }}</td>
+          <td>{{ health_bar(i.health_score) }}</td>
+          <td>{{ status_badge(i.overall_status) }}</td>
+          <td>{% if i.fault_id %}<a href="{{ url_for('view_fault', fault_id=i.fault_id) }}" class="badge text-bg-danger text-decoration-none">Fault #{{ i.fault_id }}</a>{% else %}<span class="text-muted">—</span>{% endif %}</td>
+          <td class="text-end"><a href="{{ url_for('prediction', inspection_id=i.inspection_id) }}" class="btn btn-sm btn-light"><i class="bi bi-cpu"></i> View</a></td>
+        </tr>
+      {% else %}
+        <tr><td colspan="8"><div class="empty-state"><i class="bi bi-clipboard"></i>No inspections found.</div></td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
